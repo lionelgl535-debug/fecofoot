@@ -4,7 +4,9 @@ Application de démonstration en français, adaptée aux ordinateurs et aux tél
 
 ## Démonstration en ligne
 
-[Voir le site](https://fecofoot.yano.app/)
+[Voir le site](https://fecofoot.yano.app/) · [Accès direct GitHub Pages](https://lionelgl535-debug.github.io/fecofoot/)
+
+Le Worker Cloudflare `fecofoot` dessert uniquement `fecofoot.yano.app/*` et lit les ressources publiques de GitHub Pages en HTTPS sous `/fecofoot/`. Laisser le champ « Custom domain » de GitHub Pages vide pour éviter une boucle de redirection. Le code du relais se trouve dans `cloudflare/worker.js`. Sa configuration se gère séparément de la publication du contenu sur GitHub. Les deux adresses ont des espaces de stockage distincts pour les billets.
 
 Le workflow GitHub Pages lance les tests et publie une copie de `public/` à chaque envoi sur `main`. La commande `node build-pages.js` prépare cette version dans `dist/`. Sur ce site statique, IndexedDB conserve les commandes de démonstration dans le navigateur. Les capacités sont simulées séparément dans chaque navigateur. Effacer les données du site efface les billets de cette version. Utiliser uniquement des noms et numéros fictifs.
 
