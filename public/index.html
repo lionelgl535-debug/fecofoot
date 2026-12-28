@@ -129,15 +129,10 @@
         <button class="iconbtn" data-reel="close" aria-label="Fermer la bande-annonce"><svg><use href="icons.svg#X"/></svg></button>
       </div>
       <div class="stage"></div>
+      <button class="film-toggle" aria-label="Suspendre le défilement"></button>
       <div class="reel-bottom">
-        <div class="segments" aria-hidden="true"></div>
-        <div class="reel-controls">
-          <button class="iconbtn" data-reel="previous" aria-label="Match précédent"><svg><use href="icons.svg#ChevronLeft"/></svg></button>
-          <button class="iconbtn" data-reel="toggle" aria-label="Pause"></button>
-          <button class="iconbtn" data-reel="next" aria-label="Match suivant"><svg><use href="icons.svg#ChevronRight"/></svg></button>
-          <span class="counter"></span>
-          <button class="btn reel-buy"></button>
-        </div>
+        <div class="segments" role="group" aria-label="Choisir un match"></div>
+        <button class="btn reel-buy"></button>
       </div>
     </div>
   </dialog>

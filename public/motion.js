@@ -40,12 +40,9 @@ export function createReel({dialog,hero,icon,brand}){
   if(hero){
     hero.append(document.querySelector('#reel .screen').cloneNode(true))
     el('[data-reel="close"]').remove()
-    el('.segments').removeAttribute('aria-hidden')
-    el('.segments').setAttribute('role','group')
-    el('.segments').setAttribute('aria-label','Choisir un match')
   }
   const stage=el('.stage')
-  const toggle=el('[data-reel="toggle"]')
+  const toggle=el('.film-toggle')
   const buy=el('.reel-buy')
   let matches=[],index=0,timeline,paused=false,ended=false
 
@@ -59,12 +56,8 @@ export function createReel({dialog,hero,icon,brand}){
     else timeline.play()
   }
   function controls(){
-    const label=ended?'Revoir la bande-annonce':paused?'Lecture':'Pause'
-    toggle.setAttribute('aria-label',label)
-    toggle.title=label
-    toggle.innerHTML=icon(ended?'RotateCcw':paused?'Play':'Pause')
+    toggle.setAttribute('aria-label',ended?'Revoir la bande-annonce':paused?'Reprendre le défilement':'Suspendre le défilement')
     syncPlayback()
-    el('.counter').textContent=String(index+1).padStart(2,'0')+' / '+String(matches.length).padStart(2,'0')
   }
 
   function stop(){
@@ -116,12 +109,12 @@ export function createReel({dialog,hero,icon,brand}){
     buy.setAttribute('aria-label',result?'Voir les statistiques':closed?'Vente fermée':`Acheter un billet pour ${m.home} contre ${m.away} dès ${price(m.prices[0])}`)
     const segments=el('.segments')
     if(!segments.children.length){
-      segments.innerHTML=matches.map((item,i)=>hero?
-        `<button data-jump="${i}" aria-label="${item.home} contre ${item.away}"><i></i></button>`:'<span><i></i></span>').join('')
+      segments.innerHTML=matches.map((item,i)=>
+        `<button data-jump="${i}" aria-label="${item.home} contre ${item.away}"><i></i></button>`).join('')
     }
     Array.from(segments.children).forEach((segment,i)=>{
       segment.classList.toggle('seen',i<index)
-      if(hero)segment.setAttribute('aria-pressed',String(i===index))
+      segment.setAttribute('aria-pressed',String(i===index))
     })
     if(paused)stage.querySelector('.shot').classList.add('still')
     if(hero&&matches.length===1){
@@ -130,7 +123,7 @@ export function createReel({dialog,hero,icon,brand}){
     }
     timeline=segments.children[index].firstElementChild.animate(
       [{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
-      {duration:intro?7600:6000,fill:'forwards'}
+      {duration:3000,fill:'forwards'}
     )
     timeline.onfinish=()=>{
       if(hero||index<matches.length-1)show(index+1)
@@ -151,6 +144,7 @@ export function createReel({dialog,hero,icon,brand}){
   root.addEventListener('click',event=>{
     const button=event.target.closest('button')
     if(button===buy&&dialog)dialog.close()
+    if(button===toggle)action('toggle')
     if(button?.dataset.jump!==undefined)show(Number(button.dataset.jump))
     if(button?.dataset.reel)action(button.dataset.reel)
     if(event.target===dialog){
@@ -166,12 +160,12 @@ export function createReel({dialog,hero,icon,brand}){
     }
   })
   // Ne jamais changer le match sous le pointeur ou pendant un achat.
+  const holdBuy=()=>{
+    overBuy=buy.matches(':hover, :focus-visible')&&!buy.disabled
+    syncPlayback()
+  }
+  for(const type of ['pointerenter','pointerleave','focus','blur'])buy.addEventListener(type,holdBuy)
   if(hero){
-    const holdBuy=()=>{
-      overBuy=buy.matches(':hover, :focus-visible')&&!buy.disabled
-      syncPlayback()
-    }
-    for(const type of ['pointerenter','pointerleave','focus','blur'])buy.addEventListener(type,holdBuy)
     new IntersectionObserver(([entry])=>{
       offscreen=!entry.isIntersecting
       syncPlayback()
@@ -180,8 +174,6 @@ export function createReel({dialog,hero,icon,brand}){
     for(const modal of document.querySelectorAll('dialog'))observer.observe(modal,{attributes:true,attributeFilter:['open']})
     document.addEventListener('visibilitychange',syncPlayback)
   }else{
-    buy.addEventListener('pointerenter',()=>setPaused(true))
-    buy.addEventListener('focus',()=>setPaused(true))
     document.addEventListener('visibilitychange',()=>{if(document.hidden)setPaused(true)})
     dialog.addEventListener('close',()=>{
       stop()
@@ -200,11 +192,11 @@ export function createReel({dialog,hero,icon,brand}){
     }
     el('.period').textContent=period
     const single=matches.length<2
-    el('[data-reel="previous"]').hidden=el('[data-reel="next"]').hidden=single
+    toggle.hidden=!matches.length
+    overBuy=false
     if(hero){
-      el('.segments').hidden=el('.counter').hidden=single
+      el('.segments').hidden=single
       el('.reel-bottom').hidden=!matches.length
-      overBuy=false
       if(!matches.length){
         el('.reel-top .inline').innerHTML=icon('Star')+'À la une <small>Démo</small>'
         stage.innerHTML=`<div class="shot no-film"><h1>Aucun match pour cette sélection</h1>

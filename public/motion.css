@@ -5,12 +5,12 @@
 #reel{width:min(94vw,940px);background:#00281d;color:white;isolation:isolate}
 .screen{position:relative;isolation:isolate;overflow:hidden}
 #reel [hidden]{display:none}
-.reel-top,.reel-controls,.air-stadium,.competition,.teams-on-air,.segments,.ident{display:flex;align-items:center;justify-content:center}
+.reel-top,.air-stadium,.competition,.teams-on-air,.segments,.ident{display:flex;align-items:center;justify-content:center}
 .reel-top,.reel-bottom{position:relative;z-index:3;padding:18px 28px}
 .reel-top{justify-content:space-between;gap:14px}
 .reel-top img{width:32px}
 .reel-top .inline{font-weight:950;font-size:18px;letter-spacing:-.6px}
-.period,.counter{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:#e3f0ea}
+.period{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:#e3f0ea}
 .period{margin-left:auto}
 .screen .iconbtn{border:1px solid #ffffff52}
 .screen .iconbtn:hover{background:#ffffff25}
@@ -42,15 +42,12 @@
 .air-stadium{gap:7px;margin-top:12px;font-size:16px;font-weight:600}
 .air-stadium svg{color:var(--yellow)}
 .reel-bottom{padding-bottom:24px}
-.segments{gap:5px;margin-bottom:18px}
-.segments span{height:4px;background:#ffffff45;flex:1;border-radius:2px;overflow:hidden}
+.segments{gap:5px;margin-bottom:8px}
 .segments i{display:block;background:var(--yellow);height:100%;transform:scaleX(0);transform-origin:left}
 .segments .seen i{transform:none}
-.reel-controls{gap:8px;justify-content:flex-start}
-[data-reel=toggle]{background:white;color:#003d2c}
-.screen [data-reel=toggle]:hover{background:var(--yellow)}
-.counter{margin-left:9px}
-.reel-buy{background:var(--yellow);color:#092117;margin-left:auto}
+.reel-buy{background:var(--yellow);color:#092117;margin-inline:auto}
+.film-toggle{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.film-toggle:focus-visible{outline:2px solid var(--yellow);outline-offset:-4px}
 .reel-buy:disabled{background:white;opacity:.8}
 .ident{display:none;flex-direction:column;gap:15px;background:radial-gradient(ellipse at 50% 0%,#008455,#003d2c 62%,#002c20)}
 .ident img{width:90px}
@@ -83,8 +80,6 @@
   .versus{font-size:30px}
   .air-date{font-size:15px}
   .air-stadium{font-size:13px;max-width:275px;align-self:center;text-wrap:balance}
-  .reel-controls{flex-wrap:wrap}
-  .counter{margin-left:auto}
   .reel-buy{width:100%;margin-top:8px}
   .match-poster .rival strong{font-size:18px}
 }
@@ -109,22 +104,22 @@
   .match-band:is(:hover,:focus-visible) .lineup{transform:translateX(3px)}
   .slot:is(:hover,:focus-visible):enabled strong{transform:scale(1.09)}
   .day:hover,.card:hover{transform:translateY(-3px);box-shadow:0 8px 20px #00432612}
-  .shot.with-intro{--delay:1250ms}
-  .ident{display:flex;animation:unveil 1.65s ease-in-out forwards}
+  .shot.with-intro{--delay:540ms}
+  .ident{display:flex;animation:unveil .78s ease-in-out forwards}
   .ident img,.ident strong,.ident span{animation:title-in .45s ease-out backwards}
   .ident strong{animation-delay:.13s}
   .ident span{animation-delay:.25s}
   .beams:before,.beams:after{animation:light 5.7s ease-in-out infinite alternate}
   .beams:after{animation-direction:alternate-reverse}
   .streamers i{animation:drift var(--fall) linear var(--delay) infinite}
-  .wipe{animation:sweep .79s cubic-bezier(.52,.1,.38,1) calc(var(--delay) - 120ms) backwards}
+  .wipe{animation:sweep .5s cubic-bezier(.52,.1,.38,1) calc(var(--delay) - 120ms) backwards}
   .match-poster .wipe{animation-duration:.54s}
-  .rival{--side:-55%;--tilt:38deg;animation:emblem .74s cubic-bezier(.15,.84,.25,1) calc(var(--delay) + .16s) backwards}
+  .rival{--side:-55%;--tilt:38deg;animation:emblem .45s cubic-bezier(.15,.84,.25,1) calc(var(--delay) + .06s) backwards}
   .rival:last-child{--side:55%;--tilt:-38deg}
-  .versus{animation:stamp .45s ease-out calc(var(--delay) + .42s) backwards}
-  .competition,.air-date,.air-stadium{animation:title-in .45s ease-out calc(var(--delay) + .26s) backwards}
-  .air-date{animation-delay:calc(var(--delay) + .57s)}
-  .air-stadium{animation-delay:calc(var(--delay) + .67s)}
+  .versus{animation:stamp .45s ease-out calc(var(--delay) + .16s) backwards}
+  .competition,.air-date,.air-stadium{animation:title-in .45s ease-out calc(var(--delay) + .12s) backwards}
+  .air-date{animation-delay:calc(var(--delay) + .22s)}
+  .air-stadium{animation-delay:calc(var(--delay) + .27s)}
   #reel.paused .stage *,#reel.paused .beams:before,#reel.paused .beams:after{animation-play-state:paused}
   #reel .still :is(.ident,.wipe){display:none}
   #reel .still :is(.competition,.air-date,.air-stadium,.rival,.versus){animation:none}
@@ -156,10 +151,10 @@
 .hero .air-stadium{margin-top:9px}
 .hero .reel-bottom{padding-block:0 22px}
 .hero .segments{gap:7px;margin-bottom:9px}
-.hero .segments button{flex:1;padding-block:10px}
-.hero .segments i{height:4px;border-radius:10px;box-shadow:0 0 3px #ffda2533}
-.hero .segments button{background:linear-gradient(#ffffff52,#ffffff52) center/100% 4px no-repeat}
-.hero .segments button:hover{background-image:linear-gradient(white,white)}
+.segments button{flex:1;padding-block:10px}
+.segments i{height:4px;border-radius:10px;box-shadow:0 0 3px #ffda2533}
+.segments button{background:linear-gradient(#ffffff52,#ffffff52) center/100% 4px no-repeat}
+.segments button:hover{background-image:linear-gradient(white,white)}
 .hero .reel-buy{height:48px;padding:0 24px;font-size:16px;font-weight:800}
 .no-film button{background:var(--yellow);color:#092117}
 .hero .reel-buy:hover:enabled{background:#ffeb79}
@@ -185,11 +180,9 @@
   .hero .reel-bottom{padding-bottom:17px}
   .hero .segments{margin-bottom:4px;gap:5px}
   .hero .reel-buy{width:auto;margin-top:0;padding:0 15px;font-size:14px}
-  .hero .counter{margin-left:4px}
 }
 @media(max-width:520px){
   .hero .reel-buy{width:100%;margin-top:4px;font-size:15px}
-  .hero .counter{margin-left:auto}
   .hero .screen{--stage:284px}
 }
 @media(max-width:370px){
