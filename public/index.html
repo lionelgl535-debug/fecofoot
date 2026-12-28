@@ -8,13 +8,13 @@
   <link rel="icon" href="images/fecofoot.png">
   <link rel="preload" href="fonts/anton.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="images/stade.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=teams">
+  <link rel="stylesheet" href="style.css?v=cup">
   <link rel="stylesheet" href="week.css">
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="sports.css">
-  <link rel="stylesheet" href="league.css?v=teams">
+  <link rel="stylesheet" href="league.css?v=cup">
   <script defer src="qrcode.js"></script>
-  <script type="module" src="app.js?v=teams"></script>
+  <script type="module" src="app.js?v=cup"></script>
 </head>
 <body>
   <header id="accueil">
@@ -24,14 +24,20 @@
         <a class="current" href="#accueil">Accueil</a>
         <button data-action="tickets">Mes achats</button>
         <a href="#resultats">Résultats</a>
-        <div class="teams-nav">
+        <div class="nav-group">
           <button id="teams-toggle" aria-expanded="false" aria-controls="teams-links">Équipes <svg aria-hidden="true"><use href="icons.svg#ChevronDown"/></svg></button>
-          <div id="teams-links" hidden>
+          <div id="teams-links" class="nav-links" hidden>
             <a href="#equipes"><svg aria-hidden="true"><use href="icons.svg#Trophy"/></svg>Clubs</a>
             <a href="#equipes/selection"><svg aria-hidden="true"><use href="icons.svg#Users"/></svg>Sélection nationale</a>
           </div>
         </div>
-        <a href="#classements">Classements</a>
+        <div class="nav-group">
+          <button id="rankings-toggle" aria-expanded="false" aria-controls="rankings-links">Classement <svg aria-hidden="true"><use href="icons.svg#ChevronDown"/></svg></button>
+          <div id="rankings-links" class="nav-links" hidden>
+            <a href="#classements"><svg aria-hidden="true"><use href="icons.svg#ListFilter"/></svg>Ligue 1 Agrima</a>
+            <a href="#classements/coupe"><svg aria-hidden="true"><use href="icons.svg#Trophy"/></svg>Coupe du Congo</a>
+          </div>
+        </div>
         <button data-action="venues">Stades</button>
         <button data-action="help">Aide</button>
       </nav>

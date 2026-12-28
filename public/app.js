@@ -1,6 +1,6 @@
 import {clubs,finished,matchStats,matchDuration} from './stats.js'
 import {archiveCrests} from './archives.js'
-import {leaguePages,renderPage} from './pages.js?v=teams'
+import {leaguePages,renderPage} from './pages.js?v=cup'
 import {createSports} from './sports.js?v=teams'
 import {breakdown,mobileNumber,operators} from './payment.js'
 import {animateCalendar,createReel,matchup,scrollBehavior} from './motion.js'
@@ -434,35 +434,38 @@ function browse(){
   if(!$('#league-page').hidden){location.hash='#matchs';return}
   $(weekly?'#accueil':'#matchs').scrollIntoView()
 }
-const teamsToggle=$('#teams-toggle')
-const teamsLinks=$('#teams-links')
-function showTeams(open){
-  teamsLinks.hidden=!open
-  teamsToggle.setAttribute('aria-expanded',String(open))
+const dropdowns=[...document.querySelectorAll('.nav-group>button')]
+function showDropdown(active){
+  for(const toggle of dropdowns){
+    const open=toggle===active
+    toggle.nextElementSibling.hidden=!open
+    toggle.setAttribute('aria-expanded',String(open))
+  }
 }
 function menu(open){
-  if(!open)showTeams(false)
+  if(!open)showDropdown()
   $('#navigation').classList.toggle('open',open)
   $('.hamburger').setAttribute('aria-expanded',open)
   $('.hamburger').innerHTML=icon(open?'X':'Menu')
 }
 $('#navigation').addEventListener('keydown',event=>{
   if(event.key==='Escape'){
-    if(!teamsLinks.hidden){
-      showTeams(false)
-      teamsToggle.focus()
+    const active=dropdowns.find(toggle=>!toggle.nextElementSibling.hidden)
+    if(active){
+      showDropdown()
+      active.focus()
     }else if($('#navigation').classList.contains('open')){
       menu(false)
       $('.hamburger').focus()
     }
-  }else if(event.key==='ArrowDown'&&event.target===teamsToggle){
+  }else if(event.key==='ArrowDown'&&dropdowns.includes(event.target)){
     event.preventDefault()
-    showTeams(true)
-    teamsLinks.querySelector('a').focus()
+    showDropdown(event.target)
+    event.target.nextElementSibling.querySelector('a').focus()
   }
 })
 document.addEventListener('focusin',event=>{
-  if(!event.target.closest('.teams-nav'))showTeams(false)
+  if(!event.target.closest('.nav-group'))showDropdown()
 })
 const actions={
   zoom:()=>setZoom(!$('#matchs').classList.contains('expanded')),
@@ -474,8 +477,11 @@ const actions={
 document.addEventListener('click',e=>{
   if(busy)return
   const button=e.target.closest('button')
-  if(button===teamsToggle){showTeams(teamsLinks.hidden);return}
-  if(!teamsLinks.hidden)showTeams(false)
+  if(dropdowns.includes(button)){
+    showDropdown(button.nextElementSibling.hidden?button:null)
+    return
+  }
+  showDropdown()
   if($('#navigation').classList.contains('open') && !e.target.closest('.hamburger'))menu(false)
   if(e.target===modal){
     const rect=modal.getBoundingClientRect()
@@ -518,8 +524,8 @@ function route(){
   if($('#reel').open)$('#reel').close()
   if(modal.open&&!busy)modal.close()
   const [page,section]=location.hash.slice(1).split('/')
-  const national=page==='equipes'&&section==='selection'
-  const title=national?'Sélection nationale':leaguePages.get(page)
+  const routeKey=leaguePages.has(page+'/'+section)?page+'/'+section:page
+  const title=leaguePages.get(routeKey)
   const panel=$('#league-page')
   panel.hidden=!title
   document.body.classList.toggle('league-open',!!title)
@@ -527,13 +533,15 @@ function route(){
   document.body.classList.toggle('weekly',weekly)
   document.title=title?title+' — FECOFOOT':weekly?'Calendrier de la semaine — FECOFOOT':'FECOFOOT — Billetterie des matchs'
   menu(false)
-  teamsToggle.classList.toggle('current',page==='equipes')
-  const current=national?'#equipes/selection':title?'#'+page:weekly?'#calendrier':'#accueil'
+  const current=title?'#'+routeKey:weekly?'#calendrier':'#accueil'
   for(const link of document.querySelectorAll('#navigation a, .tools a')){
     const active=link.hash===current
-    link.classList.toggle('current',active&&!teamsLinks.contains(link))
+    link.classList.toggle('current',active&&!link.closest('.nav-links'))
     if(active)link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
+  }
+  for(const toggle of dropdowns){
+    toggle.classList.toggle('current',!!toggle.nextElementSibling.querySelector('[aria-current]'))
   }
   if(weekly||title)homeReel([])
   if(title){

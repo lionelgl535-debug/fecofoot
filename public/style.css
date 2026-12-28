@@ -33,19 +33,19 @@ nav a,nav button{height:100%;position:relative;font-weight:650;letter-spacing:-.
 nav .current,nav a:hover,nav button:hover{color:var(--green)}
 nav .current:after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--green);border-radius:4px 4px 0 0}
 .tools{gap:19px}
-.teams-nav{position:relative;align-self:stretch}
-#teams-toggle{display:flex;align-items:center;gap:4px}
-#teams-toggle svg{width:15px;height:15px}
-#teams-toggle[aria-expanded=true]{color:var(--green)}
-#teams-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
-#teams-links{position:absolute;top:calc(100% - 6px);left:-16px;width:232px;padding:6px;background:white;border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 28px #001f1726}
-#teams-links a{height:46px;gap:12px;padding:0 12px;border-radius:9px;font-size:15px}
-#teams-links svg{color:var(--green);width:18px;height:18px}
-#teams-links a:is(:hover,:focus-visible,[aria-current]){background:var(--pale);color:var(--green)}
+.nav-group{position:relative;align-self:stretch}
+.nav-group>button{display:flex;align-items:center;gap:4px}
+.nav-group>button svg{width:15px;height:15px}
+.nav-group>button[aria-expanded=true]{color:var(--green)}
+.nav-group>button[aria-expanded=true] svg{transform:rotate(180deg)}
+.nav-links{position:absolute;top:calc(100% - 6px);left:-16px;width:232px;padding:6px;background:white;border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 28px #001f1726}
+.nav-links a{height:46px;gap:12px;padding:0 12px;border-radius:9px;font-size:15px}
+.nav-links svg{color:var(--green);width:18px;height:18px}
+.nav-links a:is(:hover,:focus-visible,[aria-current]){background:var(--pale);color:var(--green)}
 @media(max-width:865px){
   #navigation.open{max-height:calc(100dvh - 74px);overflow-y:auto}
-  #teams-toggle{width:100%;justify-content:space-between}
-  #teams-links{position:static;width:100%;border:none;box-shadow:none;background:#f6f8f7}
+  .nav-group>button{width:100%;justify-content:space-between}
+  .nav-links{position:static;width:100%;border:none;box-shadow:none;background:#f6f8f7}
 }
 .tools .iconbtn svg{height:23px;width:23px}
 .separator{height:24px;border-left:1px solid var(--border)}

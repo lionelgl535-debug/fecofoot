@@ -4,7 +4,8 @@ import {portrait,resultRow,selectionView} from './sports.js?v=teams'
 import {formatDate} from './catalog.js'
 
 export const leaguePages=new Map([
-  ['resultats','Résultats'],['equipes','Clubs'],['classements','Classements']
+  ['resultats','Résultats'],['equipes','Clubs'],['equipes/selection','Sélection nationale'],
+  ['classements','Classement'],['classements/coupe','Coupe du Congo']
 ])
 const clubKey=name=>'club/'+standings.findIndex(t=>t.name===name)
 const position=i=>(i+1)+(i?'ᵉ':'ᵉʳ')
@@ -89,6 +90,46 @@ function playersTable(stat){
       <button class="inline" data-sport="player/${clubs.indexOf(p.team)}/${p.index}/league">${portrait(p.id)}<span>${p.name}<small>${p.team}</small></span></button>
     </th><td>${p.played}</td><td class="points">${p[stat]}</td></tr>`).join('')||'<tr><td colspan="4">Aucune statistique disponible.</td></tr>'}</tbody></table></div>`
 }
+// Coupe masculine 2026 · Karel Stokkermans, RSSSF. Les vainqueurs sont indiqués en premier.
+function cupRankings({brand}){
+  const cara='CARA Brazzaville',jst='JS Talangaï',inter='Inter Club',vclub='V. Club'
+  const initials={'Patronage Sainte-Anne':'PSA',Munisport:'MUN'}
+  function team(name,score){
+    const badge=initials[name]?`<span class="cup-initials">${initials[name]}</span>`:brand(name)
+    const label=`<span>${name}</span><strong>${score}</strong>`
+    return initials[name]?`<div class="cup-team">${badge}${label}</div>`:
+      `<button class="cup-team" data-sport="${clubKey(name)}">${badge}${label}</button>`
+  }
+  function match(round,day,a,b,x,y,pens=''){
+    return `<section class="cup-match">
+      <h2>${round} <span>· ${day} août</span></h2>
+      <div class="cup-pair">${team(a,x)}${team(b,y)}</div>
+      ${pens?`<p>${pens} aux tirs au but</p>`:''}
+    </section>`
+  }
+  return `<div class="cup-bracket">
+    <div class="cup-final">
+      <img class="cup-trophy" src="images/coupe.svg" alt="">
+      ${match('Finale',14,cara,jst,1,1,'3 – 2')}
+      <div class="cup-winner">Vainqueur<strong>${cara}</strong></div>
+    </div>
+    <div class="cup-side cup-left">
+      ${match('Demi-finale',10,cara,vclub,2,2,'5 – 3')}
+      <div class="cup-quarters">
+        ${match('Quart de finale',7,cara,'Étoile du Congo',2,1)}
+        ${match('Quart de finale',7,vclub,'Munisport',0,0,'5 – 4')}
+      </div>
+    </div>
+    <div class="cup-side cup-right">
+      ${match('Demi-finale',10,jst,inter,3,0)}
+      <div class="cup-quarters">
+        ${match('Quart de finale',6,jst,'Patronage Sainte-Anne',3,1)}
+        ${match('Quart de finale',7,inter,'AS Otohô',1,0)}
+      </div>
+    </div>
+  </div>
+  <p class="league-source">Tableau final · <a href="https://www.rsssf.org/tablesk/kong2026.html" target="_blank" rel="noopener">Karel Stokkermans, RSSSF ↗</a> · <a href="https://www.aci.cg/congo-football-la-jst-et-le-cara-se-retrouvent-en-finale-de-la-coupe-du-congo/" target="_blank" rel="noopener">Demi-finales ↗</a> · <a href="https://gouvernement.cg/coupe-du-congo-cara-vainqueur-34-ans-apres/" target="_blank" rel="noopener">Finale ↗</a></p>`
+}
 function rankings(ctx){
   const items=[['','Équipes'],['buteurs','Meilleurs buteurs'],['passeurs','Meilleurs passeurs']]
   const active=items.find(([id])=>id===ctx.section)?.[0]||''
@@ -97,9 +138,12 @@ function rankings(ctx){
 export function renderPage(panel,ctx){
   const {page,title,icon,normalize}=ctx
   const national=page==='equipes'&&ctx.section==='selection'
-  const content={resultats:results,equipes:national?nationalTeam:directory,classements:rankings}
-  const subtitle=national?ctx.brand('Congo')+' Congo · Diables rouges':`${icon('Trophy')} Ligue 1 Agrima <span>·</span> ${season}`
-  const link=national?['equipes','Voir les clubs']:page==='classements'?['resultats','Voir les résultats']:['classements','Voir le classement']
+  const cup=page==='classements'&&ctx.section==='coupe'
+  const content={resultats:results,equipes:national?nationalTeam:directory,classements:cup?cupRankings:rankings}
+  const subtitle=national?ctx.brand('Congo')+' Congo · Diables rouges':
+    cup?`${icon('Trophy')} Édition masculine <span>·</span> 2026`:`${icon('Trophy')} Ligue 1 Agrima <span>·</span> ${season}`
+  const link=national?['equipes','Voir les clubs']:cup?['classements','Voir la Ligue 1']:
+    page==='classements'?['resultats','Voir les résultats']:['classements','Voir le classement']
   panel.innerHTML=`<div class="league-banner"><div class="wrap between">
     <div><div class="inline">${subtitle}</div><h1 id="league-title">${title}</h1></div>
     <a href="#${link[0]}" class="btn">${link[1]} ${icon('ArrowRight')}</a>

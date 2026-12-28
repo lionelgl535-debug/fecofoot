@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180">
+  <defs>
+    <linearGradient id="or">
+      <stop stop-color="#934004"/><stop offset=".13" stop-color="#ffd75e"/><stop offset=".28" stop-color="#fff7b2"/><stop offset=".43" stop-color="#ffdc5a"/><stop offset=".67" stop-color="#be6206"/><stop offset=".87" stop-color="#ffce36"/><stop offset="1" stop-color="#924100"/>
+    </linearGradient>
+    <linearGradient id="socle">
+      <stop stop-color="#102e28"/><stop offset=".27" stop-color="#45705b"/><stop offset=".49" stop-color="#13392d"/><stop offset=".88" stop-color="#061b17"/><stop offset="1" stop-color="#255046"/>
+    </linearGradient>
+    <path id="anse" d="M43 31C9 4 -5 76 63 84" fill="none" stroke="url(#or)" stroke-width="8"/>
+  </defs>
+  <use href="#anse"/><use href="#anse" transform="translate(160 0) scale(-1 1)"/>
+  <path fill="url(#or)" d="M65 89Q80 121 52 135V143H108V135Q80 121 95 89Z"/>
+  <path fill="url(#or)" d="M34 14C34 114 126 140 126 14Z"/>
+  <path fill="#fff7b2" opacity=".48" d="M43 23H53Q53 69 77 96Q47 77 43 23Z"/>
+  <rect fill="url(#or)" x="30" y="10" width="100" height="10" rx="5"/>
+  <path stroke="#ffffc8" stroke-width="2" d="M35 12H124"/>
+  <circle cx="80" cy="52" r="19" fill="#ad6209" stroke="#ffe578" stroke-width="2"/>
+  <path fill="#ffeb88" d="M80 38 84 47 94 48 86 55 89 65 80 59 71 65 74 55 66 48 76 47Z"/>
+  <rect fill="url(#or)" x="66" y="98" width="28" height="7" rx="3"/>
+  <path fill="url(#socle)" stroke="#d89d3a" d="M48 141H112L120 168H40Z"/>
+  <rect fill="url(#or)" x="36" y="166" width="88" height="6" rx="2"/>
+  <rect fill="url(#or)" x="56" y="147" width="48" height="14" rx="2"/>
+  <path fill="#00834e" d="M65 149H84L76 159H65Z"/><path fill="#cf3521" d="M89 149H95V159H81Z"/>
+</svg>
