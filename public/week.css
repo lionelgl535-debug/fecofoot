@@ -1,0 +1,165 @@
+body:not(.weekly) :is(.guide,.city-choice,#timetable),
+.weekly :is(.hero,#days,#games),.calendar [hidden]{display:none}
+#rangeLink{gap:8px}
+#rangeLink svg,#rangeLink:hover,.guide svg{color:var(--green)}
+.weekly .calendar-head h2{margin-right:auto}
+.weekly .calendar{padding-bottom:34px}
+.weekly #chips:not(:empty){margin:0 0 15px}
+.city-choice{display:flex;position:relative;align-items:center}
+.city-choice svg{position:absolute;pointer-events:none;width:18px;color:var(--green);left:13px}
+.city-choice svg:last-child{left:auto;right:12px;color:var(--ink)}
+.city-choice select{margin:0;appearance:none;min-height:44px;font-size:15px;padding:0 40px;font-weight:700;border-color:#d9dfdc;cursor:pointer}
+.guide{margin:15px 0 19px;color:var(--muted);font-size:14px;font-weight:550}
+.guide .btn,.scroll-days{display:none}
+.guide svg{width:18px}
+#week-frame{isolation:isolate;overflow:auto;max-height:calc(100dvh - 48px);border:1px solid #d0dbd5;border-radius:15px;box-shadow:0 2px 5px #001c1006;scrollbar-width:thin;scrollbar-color:#91aca0 #eef4f1}
+.week-table{--row:76px;--line:#dce5e1;width:100%;table-layout:fixed;border-spacing:0;min-width:920px;background:white}
+.match-column{width:34%}
+.week-table :is(th,td){padding:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.week-table tr>:last-child{border-right:0}
+.week-table tbody tr:last-child>*{border-bottom:0}
+.week-table thead th{height:55px;background:#eaf1ed;position:sticky;top:0;z-index:3;font-size:14px;font-weight:750}
+.week-table thead th b{font-weight:850}
+.week-table thead th.past{background:#f5e8e6;color:#9b4540}
+.week-table thead th.today{background:var(--yellow);color:#12211a}
+.week-table th:first-child{position:sticky;left:0;z-index:2;background:#003d2c;color:white;border-color:#ffffff40}
+.week-table thead th:first-child{z-index:4;font-size:18px;text-align:left;padding:0 18px;letter-spacing:-.3px}
+.week-table thead th:first-child svg{color:var(--yellow)}
+.abbrev,.ribbon abbr{display:none}
+.week-table tbody tr:nth-child(even) td{background:#fafcfb}
+.week-table tbody tr td.past{background:#fcf7f6}
+.week-table tbody tr td.today{background:#fffcef}
+.week-table tbody tr:hover td{background:#ecf5f0}
+.week-table button:focus-visible{outline-offset:-3px}
+.match-band{
+  display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;height:var(--row);padding:0 17px;
+  background:linear-gradient(90deg,#002d22 0%,#003125ea 40%,#003425b8 62%,#002c20eb 100%),url(images/stade.webp) 47% 71%/cover;color:white
+}
+.match-band:hover{box-shadow:inset 0 0 0 2px var(--yellow)}
+.lineup{display:grid;gap:5px;text-align:left}
+.club{display:flex;align-items:center;gap:10px;line-height:1.1;letter-spacing:-.25px;font-weight:740}
+.club img,.club .flag{width:26px;height:26px;flex:none;object-fit:contain}
+.club img{filter:drop-shadow(0 0 1px #fff7)}
+.ground{text-align:right;max-width:45%;font-size:12px;font-weight:500;line-height:1.25;color:#e9f4ef;text-wrap:balance}
+.ground b{display:flex;align-items:center;gap:4px;justify-content:end;font-size:14px;color:#fff;margin-bottom:3px}
+.ground svg{color:var(--yellow);width:14px;height:14px}
+.slot{width:100%;height:var(--row);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:#e1f4e9;color:#004d30;padding-bottom:19px}
+.slot strong{font-size:21px;line-height:1.15;letter-spacing:-.6px;font-weight:850}
+.slot i{font-style:normal;font-size:.85em}
+.slot small{font-size:11px;font-weight:650;margin-top:2px}
+.ribbon{display:block;position:absolute;bottom:0;width:100%;background:var(--green);color:white;font-size:11px;font-weight:750;padding:3px 0;line-height:1.2}
+.league-1{background:#e9f0ff;color:#163c78}
+.league-1 .ribbon{background:#24549b}
+.league-2{background:#fff6c9;color:#533d0a}
+.league-2 .ribbon{background:var(--yellow);color:var(--ink)}
+.slot:hover:not(:disabled){box-shadow:inset 0 0 0 2px currentColor;background:#fff}
+.slot:disabled{background:#f8eeec;color:#8c4139;opacity:1}
+.slot:disabled .ribbon{background:#a65249;color:white}
+.rates{display:grid;grid-template-columns:1.1fr repeat(3,1.7fr);margin-top:20px;overflow:hidden;border-radius:13px}
+.rates h3,.rates div{padding:14px 24px}
+.rates h3{color:white;background:#003d2c;font-size:18px}
+.rates svg{color:var(--yellow)}
+.rates div{background:var(--yellow);font-size:14px;font-weight:600}
+.rates div:nth-of-type(2){background:var(--green);color:white}
+.rates div:nth-of-type(3){background:#b32d38;color:white}
+.rates strong{display:block;font-size:17px;font-weight:850}
+.weekly .footnote{margin-top:18px}
+@media(max-width:1200px){
+  .match-band{padding:0 12px}
+  .club{font-size:14px;gap:7px}
+  .ground{font-size:11px}
+  .week-table thead th:not(:first-child){font-size:13px}
+  .week-table thead th:not(:first-child) b{display:block;font-size:16px}
+  .weekly .calendar-head{flex-wrap:wrap}
+  .weekly .controls{gap:8px}
+  .weekly .calendar-head h2{font-size:27px}
+  .ribbon{font-size:10px}
+}
+@media(max-width:1060px){
+  .weekly .calendar-head{display:grid;grid-template-columns:1fr auto;align-items:center}
+  .weekly .controls{grid-column:1/-1;justify-content:space-between}
+  .scroll-days{display:flex;gap:4px}
+  .scroll-days button{width:34px;height:34px;background:white;border:1px solid var(--border);border-radius:8px}
+  .rates h3,.rates div{padding:14px}
+}
+@media(max-width:1000px){
+  .match-column{width:308px}
+}
+@media(max-width:760px){
+  .weekly .calendar{width:calc(100% - 20px);padding:18px 0 26px}
+  .weekly .calendar-head{display:flex;align-items:stretch;gap:11px}
+  .weekly .calendar-head,.weekly .guide,.weekly .footnote{padding-inline:5px}
+  .weekly .calendar-head h2{font-size:clamp(21px,6.1vw,27px);margin-bottom:3px;letter-spacing:-.75px;gap:9px}
+  .city-choice select{min-height:40px;font-size:14px}
+  .guide{font-size:12px;gap:7px;margin:11px 0;flex-wrap:wrap}
+  .guide p{flex:1;min-width:155px;gap:6px}
+  .guide .btn{display:flex;padding:0 10px;height:36px;gap:5px;font-size:13px;color:var(--green)}
+  .guide svg{width:15px}
+  #week-frame{border-radius:10px;max-height:none}
+  .week-table{min-width:824px;--row:78px}
+  .week-table .match-column{width:194px}
+  .week-table thead th:first-child{padding:0 6px;font-size:14px;text-align:center}
+  .week-table thead th:first-child svg{display:none}
+  .week-table thead th:first-child .inline{justify-content:center}
+  .match-band{flex-direction:column;justify-content:center;gap:4px;padding:0 8px;align-items:stretch}
+  .club{font-size:13px}
+  .club img,.club .flag{width:21px;height:21px}
+  .ground{max-width:none}
+  .ground b{font-size:11px;justify-content:start;margin:0}
+  .ground svg{width:11px;height:12px}
+  .ground span{display:none}
+  .calendar:not(.expanded) .week-table{min-width:0;--row:clamp(62px,16vw,78px)}
+  .calendar:not(.expanded) .match-column{width:31%}
+  .calendar:not(.expanded) .week-table thead th{height:44px;font-size:clamp(10px,2.7vw,14px);line-height:1.2}
+  .calendar:not(.expanded) .week-table thead th b{font-size:clamp(13px,3.6vw,17px);margin-top:2px}
+  .calendar:not(.expanded) .weekday,.calendar:not(.expanded) .ribbon>span,.calendar:not(.expanded) .slot small{display:none}
+  .calendar:not(.expanded) .abbrev,.calendar:not(.expanded) .ribbon abbr{display:inline}
+  .calendar:not(.expanded) .slot strong{font-size:clamp(10px,3.05vw,16px);letter-spacing:-.3px}
+  .calendar:not(.expanded) .slot i{font-size:0}
+  .calendar:not(.expanded) .slot i:after{content:":";font-size:clamp(10px,3.05vw,16px)}
+  .calendar:not(.expanded) .ribbon{font-size:clamp(8px,2.15vw,11px)}
+  .calendar:not(.expanded) .match-band{padding:0 4px;gap:3px}
+  .calendar:not(.expanded) .club{gap:4px;font-size:clamp(10px,2.65vw,14px)}
+  .calendar:not(.expanded) .lineup{gap:3px}
+  .calendar:not(.expanded) .club img,.calendar:not(.expanded) .club .flag{height:clamp(15px,4.1vw,21px);width:clamp(15px,4.1vw,21px)}
+  .calendar:not(.expanded) .ground b{font-size:clamp(9px,2.4vw,12px);gap:2px;color:#e2ece8}
+  .rates{margin-top:12px;border-radius:10px;grid-template-columns:repeat(2,1fr)}
+  .rates div,.rates h3{padding:10px 14px;font-size:12px}
+  .rates strong,.rates h3{font-size:15px}
+  .weekly .footnote{font-size:12px}
+}
+@media(max-width:415px){
+  #rangeLink svg{display:none}
+  .expanded .match-column{width:148px}
+  .expanded .week-table{min-width:778px}
+  .expanded .club{font-size:12px}
+}
+@media(max-width:360px){
+  .calendar:not(.expanded) .club{font-size:9px;gap:2px}
+  .calendar:not(.expanded) .ribbon{font-size:7px}
+  .calendar:not(.expanded) .match-band{padding-inline:2px}
+  .expanded .guide p{flex-basis:100%}
+}
+@media(min-width:761px) and (max-width:1000px){
+  .guide .btn{display:flex;height:38px;padding:0 12px;font-size:14px;color:var(--green);margin-left:auto}
+  .calendar:not(.expanded) .week-table{min-width:0}
+  .calendar:not(.expanded) .match-column{width:32%}
+  .calendar:not(.expanded) .match-band{display:grid;justify-items:start;align-content:center;gap:3px}
+  .calendar:not(.expanded) .lineup{gap:3px}
+  .calendar:not(.expanded) .ground{max-width:none}
+  .calendar:not(.expanded) .ground span{display:none}
+  .calendar:not(.expanded) .ground b{margin:0;font-size:11px}
+  .calendar:not(.expanded) .club img,.calendar:not(.expanded) .club .flag{width:21px;height:21px}
+  .calendar:not(.expanded) .week-table thead th:first-child{font-size:15px;padding:0 9px}
+  .calendar:not(.expanded) .week-table thead th:not(:first-child){font-size:12px}
+  .calendar:not(.expanded) .slot strong{font-size:17px}
+  .calendar:not(.expanded) .slot small{font-size:10px}
+  .calendar:not(.expanded) .ribbon{font-size:9px}
+}
+@media(min-width:761px) and (max-width:900px){
+  .calendar:not(.expanded) .weekday,.calendar:not(.expanded) .slot small,.calendar:not(.expanded) .ribbon>span{display:none}
+  .calendar:not(.expanded) .abbrev,.calendar:not(.expanded) .ribbon abbr{display:inline}
+}
+@media(max-width:360px){
+  .calendar:not(.expanded) .week-table{--row:72px}
+}

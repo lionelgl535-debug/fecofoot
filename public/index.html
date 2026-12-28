@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006442">
+  <title>FECOFOOT — Billetterie des matchs</title>
+  <link rel="icon" href="images/fecofoot.png">
+  <link rel="preload" href="fonts/anton.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="images/stade.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="week.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="sports.css">
+  <link rel="stylesheet" href="league.css">
+  <script defer src="qrcode.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header id="accueil">
+    <div class="wrap topbar">
+      <a class="brand" href="#accueil"><img src="images/fecofoot.png" width="51" height="55" alt="">FECOFOOT</a>
+      <nav aria-label="Menu principal" id="navigation">
+        <a class="current" href="#accueil">Accueil</a>
+        <a href="#calendrier">Calendrier</a>
+        <a href="#resultats">Résultats</a>
+        <a href="#equipes">Équipes</a>
+        <a href="#classements">Classements</a>
+        <button data-action="venues">Stades</button>
+        <button data-action="help">Aide</button>
+      </nav>
+      <div class="tools">
+        <button class="iconbtn" aria-label="Rechercher un match" data-action="search"><svg><use href="icons.svg#Search"/></svg></button>
+        <span class="separator"></span>
+        <button class="btn primary" data-action="tickets"><svg><use href="icons.svg#Ticket"/></svg>Mes billets</button>
+        <button class="iconbtn hamburger" aria-label="Menu" aria-expanded="false" aria-controls="navigation" data-action="menu"><svg><use href="icons.svg#Menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-label="Matchs à la une" aria-roledescription="carrousel"></section>
+    <section class="wrap calendar" id="matchs" aria-label="Calendrier des matchs">
+      <div class="calendar-head">
+        <h2>Matchs de la semaine</h2>
+        <label class="city-choice"><svg><use href="icons.svg#MapPin"/></svg><select id="city" aria-label="Choisir la ville"></select><svg><use href="icons.svg#ChevronDown"/></svg></label>
+        <div class="controls">
+          <div class="weeks">
+            <button data-week="-1" aria-label="Semaine précédente" class="iconbtn"><svg><use href="icons.svg#ChevronLeft"/></svg></button>
+            <a class="inline" href="#calendrier" id="rangeLink" title="Voir le calendrier de la semaine"><svg><use href="icons.svg#CalendarDays"/></svg><span id="range" aria-live="polite"></span></a>
+            <button data-week="1" aria-label="Semaine suivante" class="iconbtn"><svg><use href="icons.svg#ChevronRight"/></svg></button>
+          </div>
+          <button class="btn outline" data-action="filter" id="filters"><svg><use href="icons.svg#SlidersHorizontal"/></svg>Filtres</button>
+        </div>
+      </div>
+      <div class="guide between">
+        <p class="inline"><svg><use href="icons.svg#Ticket"/></svg><span id="guidance"></span></p>
+        <button class="trailer" aria-haspopup="dialog"><svg><use href="icons.svg#Play"/></svg>Voir la bande-annonce</button>
+        <button class="btn outline" data-action="zoom" aria-controls="week-frame" aria-pressed="false"></button>
+        <div class="scroll-days">
+          <button class="iconbtn" data-scroll="-1" aria-label="Jours précédents"><svg><use href="icons.svg#ChevronLeft"/></svg></button>
+          <button class="iconbtn" data-scroll="1" aria-label="Jours suivants"><svg><use href="icons.svg#ChevronRight"/></svg></button>
+        </div>
+      </div>
+      <div id="days" role="group" aria-label="Choisir un jour"></div>
+      <div id="chips"></div>
+      <div id="timetable"></div>
+      <div id="games" aria-live="polite"></div>
+      <p class="footnote"><svg><use href="icons.svg#Info"/></svg>Horaires de Brazzaville (UTC+1). Calendrier et tarifs de démonstration.</p>
+    </section>
+    <section id="league-page" hidden aria-labelledby="league-title"></section>
+  </main>
+  <footer>
+    <div class="wrap footer-columns">
+      <section>
+        <h2>Nos contacts</h2>
+        <address>
+          <p>E-mail : <a href="mailto:contact@fecofoot.cg">contact@fecofoot.cg</a></p>
+          <p>Adresse : 02 rue de la Liberté de Paris,<br>Brazzaville, Congo</p>
+        </address>
+        <a class="footer-logo" href="https://fecofoot.cg/" target="_blank" rel="noopener">
+          <img src="images/fecofoot.png" width="95" height="95" alt="Site de la FECOFOOT" loading="lazy">
+        </a>
+      </section>
+      <section>
+        <h2>Ressources</h2>
+        <div class="footer-links">
+          <a href="#accueil">Accueil</a>
+          <a href="https://fecofoot.cg/la-federation-presentation/">FECOFOOT</a>
+          <a href="https://fecofoot.cg/dtn-mission/">DTN</a>
+          <a href="https://fecofoot.cg/la-fecofoot-dta/">DTA</a>
+          <a href="https://fecofoot.cg/communiques/">Communiqués</a>
+          <a href="https://fecofoot.cg/partenaires/">Partenaires</a>
+          <a href="https://fecofoot.cg/archives/">Archives</a>
+          <a href="https://fecofoot.cg/accreditations/">Accréditations</a>
+        </div>
+      </section>
+      <section>
+        <h2>Newsletter</h2>
+        <p>Nous vous enverrons les mises à jour directement dans votre boîte de réception. Restons connectés !</p>
+        <form class="newsletter" action="https://fecofoot.cg/?na=s" method="post" target="_blank" rel="noopener">
+          <input type="hidden" name="nlang" value="">
+          <input type="email" name="ne" required autocomplete="email" placeholder="Votre adresse e-mail" aria-label="Votre adresse e-mail">
+          <button type="submit" aria-label="S’inscrire à la newsletter de la FECOFOOT" title="S’inscrire à la newsletter de la FECOFOOT">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6z"/></svg>
+          </button>
+        </form>
+        <h2 class="social-title">Nos réseaux sociaux</h2>
+        <div class="social-links">
+          <a href="https://www.facebook.com/fecofootcg" target="_blank" rel="noopener" aria-label="Facebook"><svg aria-hidden="true"><use href="icons.svg#Facebook"/></svg></a>
+          <a href="https://x.com/fecofoot_cg" target="_blank" rel="noopener" aria-label="X (Twitter)"><svg aria-hidden="true"><use href="icons.svg#Twitter"/></svg></a>
+          <a href="https://www.youtube.com/channel/UCmOWGzjrFxOh36xvlYGmWIg" target="_blank" rel="noopener" aria-label="YouTube"><svg aria-hidden="true"><use href="icons.svg#YouTube"/></svg></a>
+          <a href="https://www.instagram.com/fecofoot_rc/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="icons.svg#Instagram"/></svg></a>
+        </div>
+      </section>
+    </div>
+    <div class="wrap footer-tools">
+      <span>Billetterie de démonstration</span>
+      <a href="#calendrier">Calendrier</a>
+      <button data-action="help">Besoin d’aide ?</button>
+      <a href="https://fecofoot.cg/" target="_blank" rel="noopener">Site de la fédération ↗</a>
+    </div>
+  </footer>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <dialog id="reel" aria-label="Bande-annonce des matchs de la semaine">
+    <div class="screen">
+      <div class="reel-top">
+        <span class="inline"><img src="images/fecofoot.png" alt=""> FECOFOOT <small>Démo</small></span>
+        <span class="period"></span>
+        <button class="iconbtn" data-reel="close" aria-label="Fermer la bande-annonce"><svg><use href="icons.svg#X"/></svg></button>
+      </div>
+      <div class="stage"></div>
+      <div class="reel-bottom">
+        <div class="segments" aria-hidden="true"></div>
+        <div class="reel-controls">
+          <button class="iconbtn" data-reel="previous" aria-label="Match précédent"><svg><use href="icons.svg#ChevronLeft"/></svg></button>
+          <button class="iconbtn" data-reel="toggle" aria-label="Pause"></button>
+          <button class="iconbtn" data-reel="next" aria-label="Match suivant"><svg><use href="icons.svg#ChevronRight"/></svg></button>
+          <span class="counter"></span>
+          <button class="btn reel-buy"></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,78 @@
+# Billetterie FECOFOOT
+
+Application de démonstration en français, adaptée aux ordinateurs et aux téléphones. Le calendrier, les tarifs, les capacités et les paiements sont fictifs. Aucun compte marchand n'est utilisé.
+
+## Démonstration en ligne
+
+[Voir le site](https://fecofoot.yano.app/)
+
+Le workflow GitHub Pages lance les tests et publie une copie de `public/` à chaque envoi sur `main`. La commande `node build-pages.js` prépare cette version dans `dist/`. Sur ce site statique, IndexedDB conserve les commandes de démonstration dans le navigateur. Les capacités sont simulées séparément dans chaque navigateur. Effacer les données du site efface les billets de cette version. Utiliser uniquement des noms et numéros fictifs.
+
+## Lancement local
+
+Utiliser Node.js 24. Le projet embarque ses ressources et utilise le module SQLite intégré à Node.js. Aucune installation de paquet n'est nécessaire.
+
+```sh
+node server.js
+```
+
+Ouvrir [la billetterie](http://127.0.0.1:3000). Le serveur utilise par défaut le port 3000 et l'adresse de boucle locale. Les variables `PORT`, `HOST` et `TICKET_DB` permettent de modifier sa configuration.
+
+Pour lancer les tests du calendrier et de l'API sur une base SQLite en mémoire, utiliser `node --test`.
+
+## Calendrier de la semaine
+
+Le [calendrier](http://127.0.0.1:3000/#calendrier) s’ouvre depuis le menu ou la période affichée sur l’accueil. Il reprend le principe du programme de Culture Parc Mfoa. Chaque ligne représente une rencontre, et chaque colonne un jour de la semaine. La date du jour est surlignée en jaune.
+
+Sélectionner les équipes pour consulter le stade et les tarifs, ou l’heure du coup d’envoi pour choisir directement la tribune. Les horaires passés sont désactivés. Sur petit écran, « Agrandir » permet de parcourir les jours en gardant les équipes visibles. Le bandeau des tarifs indique les prix de départ des matchs affichés.
+
+## Essayer la billetterie
+
+1. Choisir un jour ou laisser « Tous les jours ». Les points verts signalent les jours de match. Utiliser les flèches pour naviguer entre les semaines.
+2. Filtrer par stade ou compétition, ou utiliser la loupe pour retrouver une équipe. Les horaires sont ceux de Brazzaville.
+3. Sélectionner un match à venir, puis une tribune et de un à six billets.
+4. Saisir éventuellement un nom fictif et indiquer un numéro de test à neuf chiffres. Le préfixe 06 sélectionne MTN MoMo, 05 ou 04 sélectionne Airtel Money. L’indicatif +242 est accepté.
+5. Vérifier le récapitulatif avant de simuler le paiement. « Modifier ma sélection » ramène aux coordonnées, puis « Modifier » permet de retourner au choix de la tribune et de la quantité.
+6. Télécharger le reçu PDF de la commande et les billets individuels en PNG. Ces documents restent accessibles dans « Mes billets » avec le même navigateur et, pour la version Node.js, le même cookie.
+
+## Frais et reçus de démonstration
+
+Le barème repris de Culture Parc est un exemple. La simulation calcule 3,5 % du sous-total, arrondis au franc le plus proche, et ajoute un seul forfait par commande. Ce forfait vaut 50 FCFA jusqu’à 10 000 FCFA inclus et 100 FCFA au-delà. Pour un sous-total de 2 500 FCFA, les frais sont de 138 FCFA et le total de 2 638 FCFA. Le serveur recalcule les frais et le total et contrôle les capacités disponibles.
+
+Utiliser uniquement des coordonnées fictives. Sur le serveur Node.js, le nom facultatif et le numéro de démonstration sont enregistrés avec la commande dans la base locale `data/tickets.sqlite` et imprimés sur le reçu. La case du récapitulatif permet également d’inclure ces données dans le QR code du reçu. Elle est décochée par défaut. Le QR code de chaque billet PNG contient uniquement sa référence de démonstration. Les commandes antérieures à cet ajout conservent leur montant sans frais supplémentaires et sans données d’acheteur inventées.
+
+## Passage à des ventes réelles
+
+- Remplacer les exemples générés dans `public/catalog.js` par un programme validé par la fédération, avec des identifiants stables, des prix et des quotas par tribune. Le programme actuel couvre deux semaines passées, la semaine courante et quatre semaines à venir.
+- Raccorder un compte marchand, gérer les réservations temporaires et ne délivrer les billets qu'après confirmation du prestataire côté serveur. Le bouton de simulation crée directement une commande de test.
+- Prévoir une récupération des billets hors du navigateur d'origine et un service de contrôle des entrées capable de refuser une réutilisation. Les QR codes de démonstration ne sont pas des titres d'accès.
+- Préparer l'hébergement, la gestion des accès et les sauvegardes. Confirmer les droits d'utilisation des éléments de marque avant diffusion publique.
+
+## Ressources
+
+- Écusson de la fédération et emblèmes des clubs issus du [site de la FECOFOOT](https://fecofoot.cg/). La fédération publie notamment le [calendrier de Ligue 2](https://fecofoot.cg/2026/12/19/ligue-2-calendrier-phase-aller/). Les exemples de billetterie ne reproduisent pas ce programme.
+- [Visuel du stade](public/images/stade.webp) créé avec l'outil intégré ImageGen. [Consigne de génération](VISUEL.md).
+- Polices Anton et DM Sans sous licence OFL dans `public/fonts`. Icônes Lucide, licence dans `public/LICENSE-lucide.txt`.
+- [QR Code Generator 1.4.4](https://github.com/kazuhikoarase/qrcode-generator) de Kazuhiko Arase, sous licence MIT.
+
+- Logos des opérateurs repris de la planche de Culture Parc Mfoa. Génération des reçus dans le navigateur avec [pdf-lib](https://github.com/Hopding/pdf-lib), licence dans `public/vendor/LICENSE-pdf-lib.txt`.
+
+## Animations, résultats et effectifs
+
+Sur l’accueil, la cinématique passe au match suivant toutes les six secondes et recommence après la dernière affiche. Les barres de progression permettent de sélectionner un match. Le survol du bouton d’achat, la navigation au clavier sur ce bouton et l’ouverture d’une fenêtre de réservation suspendent le défilement. La réduction des animations du système désactive le démarrage automatique.
+
+Le bandeau suit les filtres du calendrier. Sans filtre, il affiche les rencontres à venir de la semaine et passe à la semaine suivante dès le dernier coup d’envoi. La sélection d’une journée passée permet de revoir les scores simulés. L’heure de Brazzaville détermine les changements de date, les fermetures de vente et la fin des matchs. Le programme reste celui de démonstration défini dans `public/catalog.js`.
+
+Le bouton « Voir la bande-annonce » anime les matchs filtrés de la semaine, sans son. Utiliser les flèches ou les touches gauche et droite, la pause et la relecture. Avec la préférence système de réduction des animations, la lecture commence en pause et les effets de mouvement sont désactivés. Les horaires restent accessibles sans lancer la bande-annonce.
+
+Une rencontre de démonstration passe au statut terminé 105 minutes après son coup d’envoi. Son score donne accès aux buteurs, aux statistiques comparées et au détail des joueurs pour chaque équipe. Le nom ou l’écusson de chaque club ouvre la fiche de l’équipe. Les bilans des 14 effectifs fictifs cumulent les matchs terminés de la semaine en cours et des deux précédentes. Les données calculées par `public/stats.js` et les [portraits de démonstration](VISUEL.md) ne sont pas des informations officielles.
+
+## Résultats, équipes et classements
+
+Les trois pages sont accessibles depuis le menu et par lien direct. Les archives de la FECOFOOT sont statiques et séparées des résultats simulés.
+
+- « Résultats » (`#resultats`) présente les 36 matchs des [trois premières journées](https://fecofoot.cg/linafoot-saison-2023-2024/) et de la [quatrième journée](https://fecofoot.cg/) de Ligue 1 Agrima 2026–2027 par date décroissante. Choisir une journée pour la filtrer, un club pour son bilan ou un score pour la fiche de la fédération. « Démo » conserve les statistiques simulées du calendrier.
+- « Classements » (`#classements`) calcule les points et bilans des 18 clubs à partir de ces matchs. À égalité de points et de différence de buts, l’ordre suit le [classement publié par la FECOFOOT](https://fecofoot.cg/championnat-national-l1/). La forme se lit du match le plus récent au plus ancien. Pour compléter la saison, ajouter les rencontres dans `public/league.js` et vérifier l’ordre des ex æquo.
+- En l’absence de statistiques individuelles complètes dans ces archives, les onglets « Meilleurs buteurs » et « Meilleurs passeurs » utilisent uniquement les rencontres de démonstration terminées de Ligue 1 des trois semaines du calendrier. Les joueurs à égalité partagent le même rang.
+- « Équipes » (`#equipes`) permet de chercher les 18 clubs et de consulter leurs résultats. Les 12 clubs présents dans le calendrier disposent également d’un effectif de démonstration.
+- « Équipes » puis « Sélection A » présente les 23 joueurs et 4 membres du staff cités par la [FECOFOOT](https://fecofoot.cg/team/congo/), avec les photos disponibles sur leurs fiches. Les données historiques de 19 joueurs ont été rapprochées des [sélections](https://www.11v11.com/teams/congo/tab/stats/option/appearances/season/2025/) et [buts](https://www.11v11.com/teams/congo/tab/stats/option/scorers/season/2025/) publiés par 11v11 pour la saison 2024-2025. Les statistiques non confirmées sont indiquées comme indisponibles.

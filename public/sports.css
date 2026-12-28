@@ -1,0 +1,102 @@
+nav{gap:clamp(17px,2.25vw,35px)}
+@media(min-width:761px) and (max-width:1010px){
+  .tools{gap:5px}
+  .topbar nav{gap:12px}
+  .topbar nav :is(a,button){font-size:13px}
+  .topbar .brand{font-size:18px}
+  .tools .separator,.tools .btn svg{display:none}
+  .tools .btn{padding:0 10px;font-size:13px}
+}
+.match-band{cursor:pointer}
+.club{text-align:left}
+.club:is(:hover,:focus-visible),.ground:hover b,button.rival:hover strong{color:var(--yellow);text-decoration:underline}
+button.team:hover{color:var(--green);text-decoration:underline}
+.slot.final-score{color:white;background:#143c33}
+.slot.final-score .ribbon{background:#cfeadb;color:#00462f}
+.slot.final-score:hover:enabled{background:#006042}
+.versus{white-space:nowrap}
+.match-poster .versus{font-size:26px}
+#modal:has(.sports){width:min(94vw,610px)}
+.sports .match-info{margin-bottom:12px}
+.sports .person,.sport-tabs,.sports .person>span,.profile-head,.profile-head button,.selection-link,.result-row>span{display:flex;align-items:center}
+.sport-back{margin:-6px 0 12px;color:var(--green);font-size:14px;gap:3px}
+.sport-tabs{padding:4px;border:1px solid var(--border);background:#f3f6f4;gap:3px;border-radius:13px;margin:0 0 14px}
+.sport-tabs button{padding:9px 6px;flex:1;border-radius:9px;font-size:14px;line-height:1.2;align-self:stretch}
+.sport-tabs button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 1px 5px #001c1122}
+.sport-tabs button:not([aria-pressed=true]):hover{background:#e1ece5}
+.sports .demo-stats,.source-note,.sports .stats-note{font-size:13px;line-height:1.42;color:var(--muted);margin:10px 0 14px}
+.sports .demo-stats{background:#fff8dc;border-radius:9px;padding:9px 12px;color:#735216}
+.source-link{display:inline-block}
+.directory{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
+.sports .person{min-width:0;gap:11px;text-align:left;font-size:15px;line-height:1.28;font-weight:750;color:var(--ink)}
+.sports .person>span:not(.initials,.flag){display:block}
+.sports .person small{display:block;margin-top:3px;font-size:12px;color:var(--muted);font-weight:500}
+.sports .directory .person,.staff .person{padding:12px;border:1px solid var(--border);border-radius:11px;background:white}
+.directory .person svg,.selection-link svg{color:var(--green);margin-left:auto;width:16px}
+.sports .person:is(a,button):hover,.players button:hover,.result-row:hover{background:#f1f8f4;color:var(--green)}
+.sports .person :is(img,.flag),.initials,.headshot{display:block;flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover}
+.headshot{overflow:hidden;stroke:none;background:#e9edeb}
+.sports .person img[src$=".png"]{border-radius:0;object-fit:contain}
+.sports .initials{justify-content:center;background:#e0eee4;color:var(--green)}
+.selection-link{gap:10px;color:var(--green);width:100%;padding:13px;border-radius:10px;margin:0 0 17px;background:var(--pale);font-size:14px;text-align:left}
+.selection-link .flag{height:30px;width:30px;flex:none}
+.profile-head{padding:18px 20px;background:linear-gradient(90deg,#002e21 10%,#0028209e),url(images/stade.webp) center/cover;color:#ebfff8;font-size:14px;border-radius:13px;gap:17px;margin-bottom:12px}
+.profile-head h3{font-size:24px;color:white;letter-spacing:-.6px;margin-bottom:4px}
+.profile-head :is(img,.headshot,.flag){width:74px;height:74px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 5px #0003)}
+.profile-head button{font-size:14px;color:var(--yellow);margin-top:6px;gap:4px}
+.profile-head button svg{width:15px;height:15px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0 18px}
+.metrics>div{background:#eef5f0;display:grid;justify-items:center;align-content:start;text-align:center;gap:3px;padding:10px 4px;border-radius:10px;line-height:1.2}
+.metrics b{font-size:21px;font-weight:850;color:var(--green)}
+.metrics small{font-size:12px;font-weight:550;color:#466057}
+.players>button,.stats-head{width:100%;display:grid;grid-template-columns:1fr repeat(3,10%) 4%;align-items:center;text-align:center;border-bottom:1px solid var(--border);padding:10px 2px;font-size:14px}
+.stats-head{font-size:12px;font-weight:750;color:var(--muted)}
+.stats-head span:first-child{text-align:left}
+.staff{display:grid;gap:10px}
+.staff .headshot{width:62px;height:62px}
+.result-row{display:grid;width:100%;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;padding:15px 0;border-bottom:1px solid var(--border);font-weight:750}
+.result-row>small{grid-column:1/-1;font-size:12px;color:var(--muted);font-weight:550}
+.result-row>span{gap:10px;text-align:left}
+.result-row>span:first-of-type{justify-content:end;text-align:right}
+.result-row :is(img,.flag){width:32px;height:32px;object-fit:contain;flex:none}
+.result-row b{font-size:17px;border-radius:8px;color:white;background:#00462f;padding:6px 11px;white-space:nowrap}
+.scorers{font-size:13px;display:grid;gap:5px;color:var(--muted)}
+.side-1{text-align:right}
+.bar-stat{margin-top:13px;font-size:14px;font-weight:550}
+.bar-stat b{font-weight:800}
+.bar-stat>div+div{margin-top:5px;height:7px;background:#ffcb32;border-radius:5px;overflow:hidden}
+.bar-stat i{display:block;height:100%;background:var(--green)}
+@media(prefers-reduced-motion:no-preference){
+  .bar-stat i{transform-origin:left;animation:compare .5s ease-out}
+  @keyframes compare{from{transform:scaleX(0)}}
+}
+@media(max-width:610px){
+  .sports .person{font-size:13px;gap:7px}
+  .sports .person small,.metrics small{font-size:11px}
+  .directory{grid-template-columns:1fr;gap:7px}
+  .sports .directory .person{padding:8px 10px;gap:12px}
+  .sports .person :is(.headshot,img,.flag),.initials{width:38px;height:38px}
+  .profile-head{padding:13px;gap:10px;font-size:12px}
+  .profile-head h3{font-size:20px}
+  .profile-head :is(img,.headshot,.flag){width:55px;height:55px}
+  .sports .demo-stats,.sports .stats-note,.source-note{font-size:12px}
+  .players button,.sport-tabs button,.result-row{font-size:12px}
+  .metrics{gap:4px}
+  .metrics b{font-size:18px}
+  .metrics>div{padding:9px 3px}
+  .result-row,.result-row>span{gap:6px}
+  .result-row :is(img,.flag){width:23px;height:23px}
+  .result-row b{font-size:14px;padding:6px 8px}
+  .sport-tabs button{padding:8px 3px}
+  .stats-head{font-size:11px}
+  .sports .match-poster .versus{font-size:20px}
+}
+
+.stats-title{margin:15px 0 10px}
+.sports .profile-head .initials{display:grid;place-items:center;flex:none}
+.profile-head img[src*="selection/"]{background:white;border-radius:50%}
+.sports .metrics:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+.sports .match-poster button.rival strong,.content .match-poster button.rival strong{color:white}
+.sports .match-poster button.rival:hover strong,.content .match-poster button.rival:hover strong{color:var(--yellow)}
+.sports .match-poster button.rival,.content .match-poster button.rival{color:white}
+.sports .match-poster[data-static] *{animation:none}
