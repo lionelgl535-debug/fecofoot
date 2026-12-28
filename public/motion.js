@@ -105,8 +105,8 @@ export function createReel({dialog,hero,icon,brand}){
     delete buy.dataset.sport
     if(result)buy.dataset.sport='match/'+m.id
     else buy.dataset.buy=m.id
-    buy.innerHTML=result?'Voir les statistiques':closed?'Vente fermée':icon('Ticket')+'Acheter dès '+price(m.prices[0])
-    buy.setAttribute('aria-label',result?'Voir les statistiques':closed?'Vente fermée':`Acheter un billet pour ${m.home} contre ${m.away} dès ${price(m.prices[0])}`)
+    buy.innerHTML=result?'Voir les statistiques':closed?'Vente fermée':icon('Ticket')+'À partir de '+price(m.prices[0])
+    buy.setAttribute('aria-label',result?'Voir les statistiques':closed?'Vente fermée':`À partir de ${price(m.prices[0])} · Acheter un billet pour ${m.home} contre ${m.away}`)
     const segments=el('.segments')
     if(!segments.children.length){
       segments.innerHTML=matches.map((item,i)=>
