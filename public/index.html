@@ -8,13 +8,13 @@
   <link rel="icon" href="images/fecofoot.png">
   <link rel="preload" href="fonts/anton.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="images/stade.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=calendar">
+  <link rel="stylesheet" href="style.css?v=teams">
   <link rel="stylesheet" href="week.css">
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="sports.css">
-  <link rel="stylesheet" href="league.css">
+  <link rel="stylesheet" href="league.css?v=teams">
   <script defer src="qrcode.js"></script>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=teams"></script>
 </head>
 <body>
   <header id="accueil">
@@ -22,10 +22,15 @@
       <a class="brand" href="#accueil"><img src="images/fecofoot.png" width="51" height="55" alt="">FECOFOOT</a>
       <nav aria-label="Menu principal" id="navigation">
         <a class="current" href="#accueil">Accueil</a>
-        <a class="inner-only" href="#calendrier">Calendrier</a>
-        <button class="home-only" data-action="tickets">Mes billets</button>
+        <button data-action="tickets">Mes achats</button>
         <a href="#resultats">Résultats</a>
-        <a href="#equipes">Équipes</a>
+        <div class="teams-nav">
+          <button id="teams-toggle" aria-expanded="false" aria-controls="teams-links">Équipes <svg aria-hidden="true"><use href="icons.svg#ChevronDown"/></svg></button>
+          <div id="teams-links" hidden>
+            <a href="#equipes"><svg aria-hidden="true"><use href="icons.svg#Trophy"/></svg>Clubs</a>
+            <a href="#equipes/selection"><svg aria-hidden="true"><use href="icons.svg#Users"/></svg>Sélection nationale</a>
+          </div>
+        </div>
         <a href="#classements">Classements</a>
         <button data-action="venues">Stades</button>
         <button data-action="help">Aide</button>
@@ -33,8 +38,7 @@
       <div class="tools">
         <button class="iconbtn" aria-label="Rechercher un match" data-action="search"><svg><use href="icons.svg#Search"/></svg></button>
         <span class="separator"></span>
-        <a class="btn primary home-only" href="#calendrier"><svg aria-hidden="true"><use href="icons.svg#CalendarDays"/></svg>Calendrier</a>
-        <button class="btn primary inner-only" data-action="tickets"><svg><use href="icons.svg#Ticket"/></svg>Mes billets</button>
+        <a class="btn primary" href="#calendrier"><svg aria-hidden="true"><use href="icons.svg#CalendarDays"/></svg>Calendrier</a>
         <button class="iconbtn hamburger" aria-label="Menu" aria-expanded="false" aria-controls="navigation" data-action="menu"><svg><use href="icons.svg#Menu"/></svg></button>
       </div>
     </div>

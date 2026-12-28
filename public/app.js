@@ -1,7 +1,7 @@
 import {clubs,finished,matchStats,matchDuration} from './stats.js'
 import {archiveCrests} from './archives.js'
-import {leaguePages,renderPage} from './pages.js'
-import {createSports} from './sports.js'
+import {leaguePages,renderPage} from './pages.js?v=teams'
+import {createSports} from './sports.js?v=teams'
 import {breakdown,mobileNumber,operators} from './payment.js'
 import {animateCalendar,createReel,matchup,scrollBehavior} from './motion.js'
 import {dayMs,weekMs,watOffset,today,monday,formatDate,longDate,price,categories,venues,teams,competitions,schedule,findMatch,highlights} from './catalog.js'
@@ -198,7 +198,7 @@ function search(){
 function help(){
   openModal('Aide et informations',`<div class="notice">Cette version de démonstration utilise des matchs et des prix fictifs. Aucun débit n’est effectué. Les billets ne donnent pas accès au stade.</div>
     <details open><summary>Comment acheter un billet ?</summary><p>Choisissez votre match dans le calendrier, puis une tribune et le nombre de places. Pour simuler le paiement, indiquez un numéro fictif à neuf chiffres commençant par 06, 05 ou 04. Vous pourrez vérifier les frais avant de confirmer.</p></details>
-    <details><summary>Où retrouver mes billets ?</summary><p>Ouvrez « Mes billets » sur ce navigateur pour télécharger vos billets et le reçu PDF de votre commande. Si vous effacez les cookies du site, vous perdrez l’accès à ces commandes.</p></details>
+    <details><summary>Où retrouver mes billets ?</summary><p>Ouvrez « Mes achats » sur ce navigateur pour télécharger vos billets et le reçu PDF de votre commande. Si vous effacez les cookies du site, vous perdrez l’accès à ces commandes.</p></details>
     <details><summary>Comment voir les résultats et les équipes ?</summary><p>Cliquez sur un score pour comparer les deux équipes, puis choisissez l’une des équipes dans les onglets pour consulter les statistiques des joueurs. Cliquez sur un écusson pour retrouver le groupe et le staff. Les archives de la FECOFOOT sont séparées des simulations.</p></details>
     <details><summary>Quand les ventes ferment-elles ?</summary><p>Les ventes se terminent au coup d’envoi. Les horaires sont indiqués à l’heure de Brazzaville (UTC+1).</p></details>
     <details><summary>Où vérifier le programme officiel ?</summary><p>Consultez le <a target="_blank" rel="noopener" href="https://fecofoot.cg/2026/12/19/ligue-2-calendrier-phase-aller/">calendrier de Ligue 2</a> et les dernières annonces sur le <a target="_blank" rel="noopener" href="https://fecofoot.cg/">site de la FECOFOOT</a>.</p></details>`)
@@ -343,8 +343,8 @@ async function pay(){
     const {ref}=order
     orders=[order,...orders.filter(o=>o.ref!==ref)]
     openModal('Commande confirmée',`<div class="success">${icon('CircleCheck')}Paiement simulé avec succès</div>
-      <p>Vos billets et votre reçu sont disponibles dans « Mes billets » sur ce navigateur.</p>${ticketView(order)}
-      <button class="btn primary wide" data-action="tickets">Mes billets</button>`)
+      <p>Vos billets et votre reçu sont disponibles dans « Mes achats » sur ce navigateur.</p>${ticketView(order)}
+      <button class="btn primary wide" data-action="tickets">Mes achats</button>`)
   }catch(error){
     $('#error').textContent=error instanceof TypeError?'Connexion impossible. Veuillez réessayer.':error.message
     modal.querySelectorAll('input,button').forEach(el=>el.disabled=false)
@@ -361,7 +361,7 @@ function ticketView(o){
     <small>Démonstration · Non valable pour l’entrée</small></div>`
 }
 async function tickets(){
-  openModal('Mes billets','<p>Chargement…</p>')
+  openModal('Mes achats','<p>Chargement…</p>')
   const content=modal.querySelector('.content')
   try {
     await session
@@ -434,11 +434,36 @@ function browse(){
   if(!$('#league-page').hidden){location.hash='#matchs';return}
   $(weekly?'#accueil':'#matchs').scrollIntoView()
 }
+const teamsToggle=$('#teams-toggle')
+const teamsLinks=$('#teams-links')
+function showTeams(open){
+  teamsLinks.hidden=!open
+  teamsToggle.setAttribute('aria-expanded',String(open))
+}
 function menu(open){
+  if(!open)showTeams(false)
   $('#navigation').classList.toggle('open',open)
   $('.hamburger').setAttribute('aria-expanded',open)
   $('.hamburger').innerHTML=icon(open?'X':'Menu')
 }
+$('#navigation').addEventListener('keydown',event=>{
+  if(event.key==='Escape'){
+    if(!teamsLinks.hidden){
+      showTeams(false)
+      teamsToggle.focus()
+    }else if($('#navigation').classList.contains('open')){
+      menu(false)
+      $('.hamburger').focus()
+    }
+  }else if(event.key==='ArrowDown'&&event.target===teamsToggle){
+    event.preventDefault()
+    showTeams(true)
+    teamsLinks.querySelector('a').focus()
+  }
+})
+document.addEventListener('focusin',event=>{
+  if(!event.target.closest('.teams-nav'))showTeams(false)
+})
 const actions={
   zoom:()=>setZoom(!$('#matchs').classList.contains('expanded')),
   close:()=>modal.close(),menu:()=>menu(!$('#navigation').classList.contains('open')),
@@ -449,6 +474,8 @@ const actions={
 document.addEventListener('click',e=>{
   if(busy)return
   const button=e.target.closest('button')
+  if(button===teamsToggle){showTeams(teamsLinks.hidden);return}
+  if(!teamsLinks.hidden)showTeams(false)
   if($('#navigation').classList.contains('open') && !e.target.closest('.hamburger'))menu(false)
   if(e.target===modal){
     const rect=modal.getBoundingClientRect()
@@ -491,16 +518,20 @@ function route(){
   if($('#reel').open)$('#reel').close()
   if(modal.open&&!busy)modal.close()
   const [page,section]=location.hash.slice(1).split('/')
-  const title=leaguePages.get(page)
+  const national=page==='equipes'&&section==='selection'
+  const title=national?'Sélection nationale':leaguePages.get(page)
   const panel=$('#league-page')
   panel.hidden=!title
   document.body.classList.toggle('league-open',!!title)
   weekly=location.hash==='#calendrier'
   document.body.classList.toggle('weekly',weekly)
   document.title=title?title+' — FECOFOOT':weekly?'Calendrier de la semaine — FECOFOOT':'FECOFOOT — Billetterie des matchs'
-  for(const link of document.querySelectorAll('nav a')){
-    const active=link.hash===(title?'#'+page:weekly?'#calendrier':'#accueil')
-    link.classList.toggle('current',active)
+  menu(false)
+  teamsToggle.classList.toggle('current',page==='equipes')
+  const current=national?'#equipes/selection':title?'#'+page:weekly?'#calendrier':'#accueil'
+  for(const link of document.querySelectorAll('#navigation a, .tools a')){
+    const active=link.hash===current
+    link.classList.toggle('current',active&&!teamsLinks.contains(link))
     if(active)link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
   }

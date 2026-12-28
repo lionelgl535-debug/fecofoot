@@ -1,10 +1,10 @@
 import {matchdays,standings} from './league.js'
 import {clubs,leaders,recentGames} from './stats.js'
-import {portrait,resultRow} from './sports.js'
+import {portrait,resultRow,selectionView} from './sports.js?v=teams'
 import {formatDate} from './catalog.js'
 
 export const leaguePages=new Map([
-  ['resultats','Résultats'],['equipes','Équipes'],['classements','Classements']
+  ['resultats','Résultats'],['equipes','Clubs'],['classements','Classements']
 ])
 const clubKey=name=>'club/'+standings.findIndex(t=>t.name===name)
 const position=i=>(i+1)+(i?'ᵉ':'ᵉʳ')
@@ -63,13 +63,11 @@ function directory({brand,icon}){
     <div class="club-grid">${cards.map(({t,i})=>`<button class="league-box club-card" data-sport="club/${i}" data-name="${t.name}">
       ${brand(t.name)}<span><strong>${t.name}</strong><small>${position(i)} · ${t.points} pts</small></span>${icon('ChevronRight')}
     </button>`).join('')}</div>
-    <p class="no-club" hidden role="status">Aucun club trouvé.</p>${source}
-    <h2>Sélection nationale</h2>
-    <div class="club-grid">
-      <button class="league-box club-card" data-sport="selection">
-        ${brand('Congo')}<span><strong>Congo</strong><small>Sélection A · FECOFOOT</small></span>${icon('ChevronRight')}
-      </button>
-    </div>`
+    <p class="no-club" hidden role="status">Aucun club trouvé.</p>${source}`
+}
+function nationalTeam(){
+  const [name,body]=selectionView()
+  return `<section class="sports national-team"><h2>${name}</h2>${body}</section>`
 }
 function leagueTable({brand}){
   return `<div class="league-box board"><table aria-label="Classement de Ligue 1 Agrima">
@@ -98,10 +96,12 @@ function rankings(ctx){
 }
 export function renderPage(panel,ctx){
   const {page,title,icon,normalize}=ctx
-  const content={resultats:results,equipes:directory,classements:rankings}
-  const link=page==='classements'?['resultats','Voir les résultats']:['classements','Voir le classement']
+  const national=page==='equipes'&&ctx.section==='selection'
+  const content={resultats:results,equipes:national?nationalTeam:directory,classements:rankings}
+  const subtitle=national?ctx.brand('Congo')+' Congo · Diables rouges':`${icon('Trophy')} Ligue 1 Agrima <span>·</span> ${season}`
+  const link=national?['equipes','Voir les clubs']:page==='classements'?['resultats','Voir les résultats']:['classements','Voir le classement']
   panel.innerHTML=`<div class="league-banner"><div class="wrap between">
-    <div><div class="inline">${icon('Trophy')} Ligue 1 Agrima <span>·</span> ${season}</div><h1 id="league-title">${title}</h1></div>
+    <div><div class="inline">${subtitle}</div><h1 id="league-title">${title}</h1></div>
     <a href="#${link[0]}" class="btn">${link[1]} ${icon('ArrowRight')}</a>
     </div></div><div class="wrap league-body">${content[page](ctx)}</div>`
   const search=panel.querySelector('input')

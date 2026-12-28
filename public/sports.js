@@ -46,7 +46,7 @@ const internationalSources=()=>`<div class="source-note">Saison 2024-2025 · 11v
 function realPortrait([name,,,photo]){
   return photo?`<img src="images/selection/${photo}.webp" alt="">`:`<span class="initials">${name.split(' ').map(s=>s[0]).join('')}</span>`
 }
-function selectionView(){
+export function selectionView(){
   const row=(entry,i)=>{
     const [name,role,slug]=entry
     const record=internationals[i+1]
