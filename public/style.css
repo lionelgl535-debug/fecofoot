@@ -33,6 +33,8 @@ nav a,nav button{height:100%;position:relative;font-weight:650;letter-spacing:-.
 nav .current,nav a:hover,nav button:hover{color:var(--green)}
 nav .current:after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--green);border-radius:4px 4px 0 0}
 .tools{gap:19px}
+body:is(.weekly,.league-open) .topbar .home-only,
+body:not(.weekly,.league-open) .topbar .inner-only{display:none}
 .tools .iconbtn svg{height:23px;width:23px}
 .separator{height:24px;border-left:1px solid var(--border)}
 .hamburger{display:none}

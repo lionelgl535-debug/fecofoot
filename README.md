@@ -24,7 +24,7 @@ Pour lancer les tests du calendrier et de l'API sur une base SQLite en mémoire,
 
 ## Calendrier de la semaine
 
-Le [calendrier](http://127.0.0.1:3000/#calendrier) s’ouvre depuis le menu ou la période affichée sur l’accueil. Il reprend le principe du programme de Culture Parc Mfoa. Chaque ligne représente une rencontre, et chaque colonne un jour de la semaine. La date du jour est surlignée en jaune.
+Le [calendrier](http://127.0.0.1:3000/#calendrier) s’ouvre depuis le bouton vert « Calendrier » ou la période affichée sur l’accueil. Sur cette page, « Mes billets » se trouve dans le menu principal. Il reprend le principe du programme de Culture Parc Mfoa. Chaque ligne représente une rencontre, et chaque colonne un jour de la semaine. La date du jour est surlignée en jaune.
 
 Sélectionner les équipes pour consulter le stade et les tarifs, ou l’heure du coup d’envoi pour choisir directement la tribune. Les horaires passés sont désactivés. Sur petit écran, « Agrandir » permet de parcourir les jours en gardant les équipes visibles. Le bandeau des tarifs indique les prix de départ des matchs affichés.
 
