@@ -3,7 +3,7 @@ import {archiveCrests} from './archives.js'
 import {leaguePages,renderPage} from './pages.js?v=cup'
 import {createSports} from './sports.js?v=teams'
 import {breakdown,mobileNumber,operators} from './payment.js'
-import {animateCalendar,createReel,matchup,scrollBehavior} from './motion.js'
+import {animateCalendar,createReel,matchup,scrollBehavior} from './motion.js?v=dots'
 import {dayMs,weekMs,watOffset,today,monday,formatDate,longDate,price,categories,venues,teams,competitions,schedule,findMatch,highlights} from './catalog.js'
 const $ = selector => document.querySelector(selector)
 const icon = name => `<svg aria-hidden="true"><use href="icons.svg#${name}"/></svg>`

@@ -110,10 +110,9 @@ export function createReel({dialog,hero,icon,brand}){
     const segments=el('.segments')
     if(!segments.children.length){
       segments.innerHTML=matches.map((item,i)=>
-        `<button data-jump="${i}" aria-label="${item.home} contre ${item.away}"><i></i></button>`).join('')
+        `<button data-jump="${i}" aria-label="${item.home} contre ${item.away}"></button>`).join('')
     }
     Array.from(segments.children).forEach((segment,i)=>{
-      segment.classList.toggle('seen',i<index)
       segment.setAttribute('aria-pressed',String(i===index))
     })
     if(paused)stage.querySelector('.shot').classList.add('still')
@@ -121,10 +120,8 @@ export function createReel({dialog,hero,icon,brand}){
       controls()
       return
     }
-    timeline=segments.children[index].firstElementChild.animate(
-      [{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
-      {duration:3000,fill:'forwards'}
-    )
+    // Garder une minuterie que l’on peut suspendre sans animer les points.
+    timeline=stage.animate([],3000)
     timeline.onfinish=()=>{
       if(hero||index<matches.length-1)show(index+1)
       else{ended=true;controls()}

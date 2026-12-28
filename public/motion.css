@@ -41,9 +41,11 @@
 .air-stadium{gap:7px;margin-top:12px;font-size:16px;font-weight:600}
 .air-stadium svg{color:var(--yellow)}
 .reel-bottom{padding-bottom:24px}
-.segments{gap:5px;margin-bottom:8px}
-.segments i{display:block;background:var(--yellow);height:100%;transform:scaleX(0);transform-origin:left}
-.segments .seen i{transform:none}
+.segments{flex-wrap:wrap;margin-bottom:8px}
+.segments button{display:grid;place-items:center;width:24px;height:24px;border-radius:50%}
+.segments button::before{content:"";width:8px;height:8px;border-radius:50%;background:#ffffff80}
+.segments button:is(:hover,:focus-visible)::before{background:white}
+.segments button[aria-pressed=true]::before{width:10px;height:10px;background:var(--yellow)}
 .reel-buy{background:var(--yellow);color:#092117;margin-inline:auto}
 .film-toggle{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 .film-toggle:focus-visible{outline:2px solid var(--yellow);outline-offset:-4px}
@@ -148,11 +150,7 @@
 .hero .air-date{font-size:clamp(18px,1.55vw,23px)}
 .hero .air-stadium{margin-top:9px}
 .hero .reel-bottom{padding-block:0 22px}
-.hero .segments{gap:7px;margin-bottom:9px}
-.segments button{flex:1;padding-block:10px}
-.segments i{height:4px;border-radius:10px;box-shadow:0 0 3px #ffda2533}
-.segments button{background:linear-gradient(#ffffff52,#ffffff52) center/100% 4px no-repeat}
-.segments button:hover{background-image:linear-gradient(white,white)}
+.hero .segments{margin-bottom:9px}
 .hero .reel-buy{height:48px;padding:0 24px;font-size:16px;font-weight:800}
 .no-film button{background:var(--yellow);color:#092117}
 .hero .reel-buy:hover:enabled{background:#ffeb79}
@@ -176,7 +174,7 @@
   .hero .air-date{font-size:16px}
   .hero .air-stadium{min-height:38px;margin-top:4px;max-width:95%}
   .hero .reel-bottom{padding-bottom:17px}
-  .hero .segments{margin-bottom:4px;gap:5px}
+  .hero .segments{margin-bottom:4px}
   .hero .reel-buy{width:auto;margin-top:0;padding:0 15px;font-size:14px}
 }
 @media(max-width:520px){
