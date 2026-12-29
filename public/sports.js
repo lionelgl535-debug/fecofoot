@@ -2,7 +2,7 @@ import {selection,selectionStaff,internationals} from './archives.js'
 import {clubs,matchStats,summary,leagueGames,staff} from './stats.js'
 import {findMatch,longDate} from './catalog.js'
 import {standings} from './league.js'
-import {matchup} from './motion.js?v=agrima'
+import {matchup} from './motion.js?v=agrima2'
 
 const sheets=[
   ['players-a',[0,157,305,444,585,725,863,994,1122],[0,164,326,484,642,793,926,1050,1167,1285,1402]],

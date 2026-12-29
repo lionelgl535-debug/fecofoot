@@ -25,3 +25,9 @@ Asset for a football club directory. A photorealistic contact sheet, exactly EIG
 ```text
 Photorealistic professional staff headshots for a Central African football league directory. Exactly SIX columns by SEVEN rows, a rectangular grid of 42 different square photos, no borders no gaps no written text no logos no icons. Equal sized cells from edge to edge. Top FOUR rows are all fictional Congolese male soccer coaches aged 38 to 64, wearing identical dark navy polo shirts, some gray hair and shaved heads and beards, some eyeglasses. Bottom THREE rows are all fictional Central African female sports medical staff aged 32-58 in white polo shirts, varied hairstyles. Each portrait shows one adult centered facing camera, head and shoulders in view, on the exact same light gray studio background. Authentic realistic professional ID photography, natural human features, perfectly aligned. 6 portraits per row, 7 rows. No margins.
 ```
+
+## Logo transparent de la Ligue 1 Agrima
+
+ImageGen intégré a produit le [PNG transparent](public/images/ligue-1-agrima.png) à partir du [JPEG fourni](public/images/ligue-1-agrima.jpg). Voici la consigne utilisée pour le détourage.
+
+> Rends transparent tout le blanc autour du ballon et à l’intérieur de chaque motif. Conserve uniquement les tracés vert, jaune et rouge du logo fourni, à l’identique, sans contour blanc, ombre, texte ni autre ajout. Garde le cadrage carré et les proportions du logo.

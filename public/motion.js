@@ -1,7 +1,7 @@
 import {clubs,finished,matchStats} from './stats.js'
 import {competitions,longDate,price} from './catalog.js'
 
-export const agrimaLogo='<img class="agrima-logo" src="images/ligue-1-agrima.jpg" alt="">'
+export const agrimaLogo='<img class="agrima-logo" src="images/ligue-1-agrima.png" alt="">'
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 export const scrollBehavior=()=>reduced.matches?'instant':'smooth'

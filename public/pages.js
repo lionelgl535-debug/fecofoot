@@ -1,8 +1,8 @@
 import {matchdays,standings} from './league.js'
 import {clubs,leaders,recentGames} from './stats.js'
-import {portrait,resultRow,selectionView} from './sports.js?v=agrima'
+import {portrait,resultRow,selectionView} from './sports.js?v=agrima2'
 import {formatDate} from './catalog.js'
-import {agrimaLogo} from './motion.js?v=agrima'
+import {agrimaLogo} from './motion.js?v=agrima2'
 
 export const leaguePages=new Map([
   ['resultats','Résultats'],['equipes','Clubs'],['equipes/selection','Sélection nationale'],

@@ -51,7 +51,8 @@ nav .current:after{content:"";position:absolute;bottom:0;left:0;right:0;height:4
 .separator{height:24px;border-left:1px solid var(--border)}
 .hamburger{display:none}
 .inline{gap:10px}
-.agrima-logo{width:24px;height:24px;flex:none;border-radius:50%;object-fit:contain}
+.agrima-logo{width:24px;height:24px;flex:none;object-fit:contain}
+:is(.competition,.league-banner,.ribbon) .agrima-logo{transform:scale(1.15);filter:brightness(1.35)}
 .league-banner .agrima-logo{width:clamp(34px,4vw,48px);height:auto;aspect-ratio:1}
 .broadcast .competition{min-height:2.4em;gap:9px}
 .competition .agrima-logo{width:2.4em;height:2.4em}

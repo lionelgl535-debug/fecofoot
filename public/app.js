@@ -1,9 +1,9 @@
 import {clubs,finished,matchStats,matchDuration} from './stats.js'
 import {archiveCrests} from './archives.js'
-import {leaguePages,renderPage} from './pages.js?v=agrima'
-import {createSports} from './sports.js?v=agrima'
+import {leaguePages,renderPage} from './pages.js?v=agrima2'
+import {createSports} from './sports.js?v=agrima2'
 import {breakdown,mobileNumber,operators} from './payment.js'
-import {agrimaLogo,animateCalendar,createReel,matchup,scrollBehavior} from './motion.js?v=agrima'
+import {agrimaLogo,animateCalendar,createReel,matchup,scrollBehavior} from './motion.js?v=agrima2'
 import {dayMs,weekMs,watOffset,today,monday,formatDate,longDate,price,categories,venues,teams,competitions,schedule,findMatch,highlights} from './catalog.js'
 const $ = selector => document.querySelector(selector)
 const icon = name => `<svg aria-hidden="true"><use href="icons.svg#${name}"/></svg>`
