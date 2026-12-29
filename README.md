@@ -8,7 +8,7 @@ Application de démonstration en français, adaptée aux ordinateurs et aux tél
 
 Le Worker Cloudflare `fecofoot` dessert uniquement `fecofoot.yano.app/*` et lit les ressources publiques de GitHub Pages en HTTPS sous `/fecofoot/`. Laisser le champ « Custom domain » de GitHub Pages vide pour éviter une boucle de redirection. Le code du relais se trouve dans `cloudflare/worker.js`. Sa configuration se gère séparément de la publication du contenu sur GitHub. Les deux adresses ont des espaces de stockage distincts pour les billets.
 
-Le workflow GitHub Pages lance les tests et publie une copie de `public/` à chaque envoi sur `main`. La commande `node build-pages.js` prépare cette version dans `dist/`. Sur ce site statique, IndexedDB conserve les commandes de démonstration dans le navigateur. Les capacités sont simulées séparément dans chaque navigateur. Effacer les données du site efface les billets de cette version. Utiliser uniquement des noms et numéros fictifs.
+Le workflow GitHub Pages lance les tests et publie une copie de `public/` à chaque envoi sur `main`. Il vérifie aussi le classement toutes les quinze minutes. La commande `node build-pages.js` prépare cette version dans `dist/`. Sur ce site statique, IndexedDB conserve les commandes de démonstration dans le navigateur. Les capacités sont simulées séparément dans chaque navigateur. Effacer les données du site efface les billets de cette version. Utiliser uniquement des noms et numéros fictifs.
 
 ## Lancement local
 
@@ -82,7 +82,9 @@ Les rubriques sont accessibles depuis le menu et par lien direct. Les archives d
 
 ## Actualisation du classement
 
-Le Worker Cloudflare `fecofoot` exécute `cloudflare/worker.js` avec le module `cloudflare/ranking.js`. Le déclencheur planifié `*/5 * * * *` consulte la page toutes les cinq minutes, même en l’absence de visiteurs. La liaison KV `LIGUE1` pointe vers `fecofoot-classement-ligue1`. La clé `ligue-1-2026-2027` conserve la dernière table complète. Le Worker vérifie les clubs, les positions, les totaux, le nombre de matchs et la cohérence des bilans avant de remplacer les données. En cas d’échec, il conserve la dernière vérification réussie et réessaie au passage suivant.
+Le Worker Cloudflare `fecofoot` exécute `cloudflare/worker.js` avec le module `cloudflare/ranking.js`. Le déclencheur planifié `*/5 * * * *` consulte la page toutes les cinq minutes, même en l’absence de visiteurs. La liaison KV `LIGUE1` pointe vers `fecofoot-classement-ligue1`. La clé `ligue-1-2026-2027` conserve la dernière table complète. Le Worker vérifie les clubs, les positions, les totaux, le nombre de matchs et la cohérence des bilans avant de remplacer les données. Si la FECOFOOT est inaccessible depuis Cloudflare, le Worker consulte la copie de secours GitHub Pages et conserve l’heure de sa collecte. Si aucune des sources ne fournit de nouvelles données valides, il garde la dernière vérification réussie. Une consultation après plus de six minutes peut relancer le contrôle en arrière-plan.
+
+En parallèle, le workflow `.github/workflows/pages.yml` appelle `publish-ranking.js` toutes les quinze minutes. Il vérifie la même page officielle depuis GitHub Actions et publie `classement.json` quand les données changent, lors d’un envoi sur `main` et au premier contrôle réussi de chaque jour à Brazzaville. Les vérifications sans changement au cours de la même journée ne déclenchent pas de nouveau déploiement. Le délai dépend de la disponibilité de la source et de la file d’attente GitHub.
 
 Le navigateur consulte [le classement JSON](https://fecofoot.yano.app/api/classement) à l’ouverture des rubriques concernées, à leur retour au premier plan et chaque minute tant qu’elles sont visibles. Il conserve localement la dernière réponse valide. Une copie de secours figure dans `public/initial-ranking.js`. Les résultats détaillés et les statistiques individuelles suivent leurs propres sources.
 

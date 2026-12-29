@@ -1,13 +1,16 @@
 // Copie de secours publiée par GitHub Pages, indépendante de la collecte Cloudflare.
 import {writeFileSync,appendFileSync} from 'node:fs'
-import {collectRanking} from './cloudflare/ranking.js'
+import {backup,collectRanking,validateRows} from './cloudflare/ranking.js'
 import initial from './public/initial-ranking.js'
 
-const url='https://lionelgl535-debug.github.io/fecofoot/classement.json'
 let previous
 try{
-  const res=await fetch(url,{signal:AbortSignal.timeout(12000)})
-  if(res.ok)previous=await res.json()
+  const res=await fetch(backup,{signal:AbortSignal.timeout(12000)})
+  if(res.ok){
+    const data=await res.json()
+    validateRows(data.rows,initial)
+    if(Number.isFinite(Date.parse(data.checkedAt)))previous=data
+  }
 }catch(error){console.warn('Copie précédente inaccessible',error.message)}
 let snapshot=previous||initial
 try{

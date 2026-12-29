@@ -65,3 +65,16 @@ test('Ligue 1 · la page conserve le dernier tableau valide et le lien avec les 
   assert.equal(applyRanking({checkedAt:new Date(date+600000).toISOString(),rows:[]}),false)
   assert.equal(checkedAt,date+300000)
 })
+
+test('Ligue 1 · le relais garde la date du contrôle GitHub quand la fédération renvoie une erreur 520',async t=>{
+  const store={get:async()=>initial,put:t.mock.fn()}
+  const copy=structuredClone(initial)
+  copy.checkedAt=new Date(Date.parse(initial.checkedAt)+600000).toISOString()
+  t.mock.method(globalThis,'fetch',async url=>url.startsWith('https://fecofoot.cg/')?
+    new Response('',{status:520}):Response.json(copy))
+  assert.deepEqual(await synchronize(store),copy)
+  assert.equal(store.put.mock.callCount(),1)
+  copy.rows.pop()
+  await assert.rejects(synchronize(store))
+  assert.equal(store.put.mock.callCount(),1)
+})

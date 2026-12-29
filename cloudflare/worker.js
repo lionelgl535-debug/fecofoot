@@ -1,11 +1,36 @@
 import {key,synchronize} from './ranking.js'
 
+async function collect(store){
+  try{
+    return await synchronize(store)
+  }catch(error){
+    const failure={at:new Date().toISOString(),reason:error.message}
+    await store.put(key+'-last-error',JSON.stringify(failure),{expirationTtl:86400})
+    throw error
+  }
+}
+
+// Si le déclencheur tarde, une consultation peut relancer la collecte.
+// Une seule tentative par centre de données sur une fenêtre de cinq minutes.
+async function catchUp(store){
+  const marker='https://fecofoot.yano.app/api/classement/sync-check'
+  const cache=caches.default
+  if(await cache.match(marker))return
+  await cache.put(marker,new Response('1',{headers:{'Cache-Control':'public, max-age=300'}}))
+  try{
+    const snapshot=await collect(store)
+    console.log({event:'classement-rattrapage',checkedAt:snapshot.checkedAt})
+  }catch(error){
+    console.error({event:'classement-erreur',message:error.message})
+  }
+}
+
 export default {
   async scheduled(controller,env) {
-    const snapshot=await synchronize(env.LIGUE1)
+    const snapshot=await collect(env.LIGUE1)
     console.log({event:'classement',clubs:snapshot.rows.length,checkedAt:snapshot.checkedAt})
   },
-  async fetch(request,env) {
+  async fetch(request,env,ctx) {
     const url = new URL(request.url)
     if (url.hostname !== 'fecofoot.yano.app') return new Response('Introuvable', {status:404})
     if (url.protocol !== 'https:') {
@@ -15,6 +40,9 @@ export default {
     if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405})
     if(url.pathname==='/api/classement'){
       const saved=await env.LIGUE1.get(key)
+      if(!saved||Date.now()-Date.parse(JSON.parse(saved).checkedAt)>6*60000){
+        ctx.waitUntil(catchUp(env.LIGUE1))
+      }
       if(!saved)return new Response(null,{status:503,headers:{'Retry-After':'60'}})
       return new Response(request.method==='HEAD'?null:saved,{headers:{
         'Content-Type':'application/json; charset=utf-8',

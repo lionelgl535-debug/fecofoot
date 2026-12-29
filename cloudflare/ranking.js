@@ -1,5 +1,6 @@
 // SportsPress publie les colonnes du classement même lorsque la pagination est activée.
 export const source='https://fecofoot.cg/championnat-national-l1/'
+export const backup='https://lionelgl535-debug.github.io/fecofoot/classement.json'
 export const key='ligue-1-2026-2027'
 const names=[
   ['AS Otohô','AS Otôho'],['JS Talangaï','JST'],['FC Nathalys','Nathalys'],['Diables Noirs','DNS'],
@@ -13,7 +14,6 @@ const aliases=new Map(names.flatMap(group=>group.map(alias=>[normalize(alias),gr
 export function parseTable(html,previous){
   const table=html.match(/<table\b[^>]*\bsp-league-table-11624\b[^>]*>([\s\S]*?)<\/table>/i)?.[1]
   if(!table)throw Error('Tableau FECOFOOT introuvable')
-  const seen=new Set()
   const rows=[]
   for(const [,row] of table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)){
     const cells=new Map()
@@ -22,16 +22,24 @@ export function parseTable(html,previous){
     }
     if(!cells.size)continue
     const name=aliases.get(normalize(cells.get('name')||''))
-    if(!name||seen.has(name))throw Error('Club inconnu ou dupliqué')
-    seen.add(name)
     const [rank,played,wins,draws,losses,diff,points]=['rank','p','w','d','l','gd','pts'].map(field=>{
       const value=cells.get(field)?.replace('−','-')
       if(!/^[+-]?\d{1,3}$/.test(value))throw Error('Valeur manquante ou illisible')
       return Number(value)
     })
-    if(rank!==rows.length+1||played!==wins+draws+losses||Math.min(wins,draws,losses)<0||
-      played>34||points>102||points>(rows.at(-1)?.points??Infinity))throw Error('Classement incohérent')
+    if(rank!==rows.length+1)throw Error('Position manquante')
     rows.push({name,played,wins,draws,losses,diff,points})
+  }
+  return validateRows(rows,previous)
+}
+
+export function validateRows(rows,previous){
+  const expected=new Set(names.map(group=>group[0]))
+  for(const [i,{name,played,wins,draws,losses,diff,points}] of rows.entries()){
+    if(!expected.delete(name))throw Error('Club inconnu ou dupliqué')
+    if(![played,wins,draws,losses,diff,points].every(Number.isSafeInteger)||
+      played!==wins+draws+losses||Math.min(wins,draws,losses)<0||played>34||
+      points>102||points>(rows[i-1]?.points??Infinity))throw Error('Classement incohérent')
   }
   const sum=(list,field)=>list.reduce((total,r)=>total+r[field],0)
   if(rows.length!==names.length||sum(rows,'diff')!==0||sum(rows,'wins')!==sum(rows,'losses')||
@@ -56,7 +64,17 @@ export async function collectRanking(previous){
 
 export async function synchronize(store){
   const previous=await store.get(key,'json')
-  const snapshot=await collectRanking(previous)
+  let snapshot
+  try{
+    snapshot=await collectRanking(previous)
+  }catch(error){
+    const response=await fetch(backup,{redirect:'manual',signal:AbortSignal.timeout(12000)})
+    if(!response.ok)throw error
+    const {rows,checkedAt}=await response.json()
+    if(!Number.isFinite(Date.parse(checkedAt)))throw error
+    if(previous&&Date.parse(checkedAt)<=Date.parse(previous.checkedAt))return previous
+    snapshot={checkedAt,rows:validateRows(rows,previous)}
+  }
   await store.put(key,JSON.stringify(snapshot))
   return snapshot
 }
