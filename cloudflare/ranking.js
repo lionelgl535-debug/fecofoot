@@ -39,9 +39,9 @@ export function parseTable(html,previous){
   return rows
 }
 
-export async function synchronize(store){
-  const response=await fetch(source,{redirect:'error',signal:AbortSignal.timeout(15000),
-    headers:{Accept:'text/html','Cache-Control':'no-cache'}})
+export async function collectRanking(previous){
+  const response=await fetch(source,{redirect:'manual',signal:AbortSignal.timeout(15000),
+    headers:{Accept:'text/html','User-Agent':'Fecofoot-Classement/1.0 (+https://fecofoot.yano.app/)'}})
   if(!response.ok)throw Error('FECOFOOT HTTP '+response.status)
   const text=new TextDecoder()
   let html='',size=0
@@ -50,8 +50,13 @@ export async function synchronize(store){
     if(size>2000000)throw Error('Page trop volumineuse')
     html+=text.decode(chunk,{stream:true})
   }
-  const rows=parseTable(html+text.decode(),await store.get(key,'json'))
-  const snapshot={checkedAt:new Date().toISOString(),rows}
+  const rows=parseTable(html+text.decode(),previous)
+  return {checkedAt:new Date().toISOString(),rows}
+}
+
+export async function synchronize(store){
+  const previous=await store.get(key,'json')
+  const snapshot=await collectRanking(previous)
   await store.put(key,JSON.stringify(snapshot))
   return snapshot
 }
