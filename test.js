@@ -116,15 +116,21 @@ test('Les bilans individuels et collectifs reflètent les scores simulés',()=>{
   }
 })
 
-import {matchdays,standings} from './public/league.js'
+import {matchdays,archivedStandings} from './public/league.js'
+const standings=archivedStandings(matchdays.filter(day=>day.number<=4))
 import {leagueGames,leaders,recentGames} from './public/stats.js'
 
 test('Archives de Ligue 1 · journées et dates décroissantes jusqu’à J1',()=>{
   const games=matchdays.flatMap(day=>day.games)
-  assert.deepEqual(matchdays.map(d=>d.number),[4,3,2,1])
-  assert.equal(new Set(games.map(g=>g.url)).size,36)
+  assert.deepEqual(matchdays.map(d=>d.number),[5,4,3,2,1])
+  assert.equal(new Set(games.map(g=>g.url)).size,44)
   assert.ok(games.every((game,i)=>!i||games[i-1].date>=game.date))
   for(const day of matchdays){
+    if(day.number===5){
+      assert.equal(day.games.length,8)
+      assert.equal(new Set(day.games.flatMap(g=>[g.home,g.away])).size,16)
+      continue
+    }
     assert.equal(day.games.length,9)
     assert.deepEqual(day.games.flatMap(g=>[g.home,g.away]).sort(),standings.map(t=>t.name).sort())
   }

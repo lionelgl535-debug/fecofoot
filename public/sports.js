@@ -1,7 +1,8 @@
 import {selection,selectionStaff,internationals} from './archives.js'
 import {clubs,matchStats,summary,leagueGames,staff} from './stats.js'
 import {findMatch,longDate} from './catalog.js'
-import {standings} from './league.js'
+import {standings} from './live.js'
+import {matchdays} from './league.js?v=live1'
 import {matchup} from './motion.js?v=agrima2'
 
 const sheets=[
@@ -77,13 +78,14 @@ export function createSports({modal,openModal,brand,icon,facts}){
     if(view==='selection')return selectionView()
     if(view==='national')return nationalProfile(id)
     if(view==='club'){
-      const t=standings[id]
+      const rank=standings.findIndex(team=>team.name===id)
+      const t=standings[rank]
       const demo=clubId(t.name)>=0
       return ['Fiche du club',`<div class="profile-head">${brand(t.name)}<div><h3>${t.name}</h3>
-        Ligue 1 Agrima · ${Number(id)+1}${id==='0'?'ᵉʳ':'ᵉ'} · ${t.points} points</div></div>
-        ${metrics([['Victoires',t.wins],['Nuls',t.draws],['Défaites',t.losses],['Buts marqués',t.scored],['Buts encaissés',t.conceded],['Différence',t.diff]])}
+        Ligue 1 Agrima · ${rank+1}${rank===0?'ᵉʳ':'ᵉ'} · ${t.points} points</div></div>
+        ${metrics([['Victoires',t.wins],['Nuls',t.draws],['Défaites',t.losses],['Buts marqués',t.scored??'—'],['Buts encaissés',t.conceded??'—'],['Différence',t.diff]])}
         ${demo?`<button class="btn outline wide" data-sport="${clubRoute(t.name)}">Joueurs et staff · Démo ${icon('ChevronRight')}</button>`:'<p class="stats-note">Effectif et staff indisponibles pour ce club.</p>'}
-        <h3>Résultats · 2026–2027</h3>
+        <h3>Résultats archivés · J1 à J${matchdays[0].number}</h3>
         ${t.games.map(g=>`<a class="result-row" href="${g.url}" target="_blank" rel="noopener">
           <small>${longDate(g.date)} ↗</small><span>${g.home}${brand(g.home)}</span><b>${g.x} – ${g.y}</b><span>${brand(g.away)}${g.away}</span></a>`).join('')}`]
     }

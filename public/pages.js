@@ -1,6 +1,7 @@
-import {matchdays,standings} from './league.js'
+import {matchdays} from './league.js?v=live1'
+import {standings,checkedAt} from './live.js'
 import {clubs,leaders,recentGames} from './stats.js'
-import {portrait,resultRow,selectionView} from './sports.js?v=agrima2'
+import {portrait,resultRow,selectionView} from './sports.js?v=live1'
 import {formatDate} from './catalog.js'
 import {agrimaLogo} from './motion.js?v=agrima2'
 
@@ -8,26 +9,50 @@ export const leaguePages=new Map([
   ['resultats','Résultats'],['equipes','Clubs'],['equipes/selection','Sélection nationale'],
   ['classements','Classement'],['classements/coupe','Coupe du Congo']
 ])
-const clubKey=name=>'club/'+standings.findIndex(t=>t.name===name)
+const clubKey=name=>'club/'+name
 const position=i=>(i+1)+(i?'ᵉ':'ᵉʳ')
 const diff=n=>n>0?'+'+n:n
 const latest=matchdays[0]
 const season='2026–2027'
-const source=`<p class="league-source">Après la ${latest.number}ᵉ journée · <a href="https://fecofoot.cg/championnat-national-l1/" target="_blank" rel="noopener">Source FECOFOOT ↗</a></p>`
-const demoNote='<p class="demo-stats">Démonstration · Matchs simulés de cette semaine et des deux précédentes. Les joueurs sont fictifs et les portraits sont générés.</p>'
-function form(t){
-  return `<span class="form-strip" title="Du plus récent au plus ancien">${t.form.map(r=>`<span class="form-${r}">${r}</span>`).join('')}</span>`
+const archiveNote=`<p class="league-source">Archives FECOFOOT · Journées 1 à ${latest.number}</p>`
+function verification(){
+  const date=new Date(checkedAt)
+  const time=date.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Brazzaville'})
+  const stale=Date.now()-checkedAt>30*60000
+  return `${stale?'Dernière vérification réussie le':'Classement vérifié le'} ${time} (Brazzaville)`
 }
+function source(){
+  return `<p class="league-source ranking-source"><a href="https://fecofoot.cg/championnat-national-l1/" target="_blank" rel="noopener">FECOFOOT ↗</a>
+    · <span>${verification()}</span></p>`
+}
+export function updateRanking(panel,ctx,changed){
+  const note=panel.querySelector('.ranking-source span')
+  if(note)note.textContent=verification()
+  if(!changed)return
+  const focused=document.activeElement
+  const preview=panel.querySelector('.preview')
+  if(preview)preview.outerHTML=standingsPreview(ctx)
+  const board=panel.querySelector('.ranking-source + .board')
+  if(board)board.querySelector('tbody').innerHTML=leagueRows(ctx.brand)
+  for(const card of panel.querySelectorAll('.club-card')){
+    const i=standings.findIndex(t=>t.name===card.dataset.name)
+    card.querySelector('small').textContent=position(i)+' · '+standings[i].points+' pts'
+  }
+  if(!focused.isConnected&&focused.dataset.sport){
+    panel.querySelector(`[data-sport="${CSS.escape(focused.dataset.sport)}"]`)?.focus({preventScroll:true})
+  }
+}
+const demoNote='<p class="demo-stats">Démonstration · Matchs simulés de cette semaine et des deux précédentes. Les joueurs sont fictifs et les portraits sont générés.</p>'
 function tabs(page,items,active){
   return `<div class="league-tabs">${items.map(([id,label])=>`<a href="#${page}${id?'/'+id:''}" ${id===active?'aria-current="page"':''}>${label}</a>`).join('')}</div>`
 }
 
 function standingsPreview({brand,icon}){
   return `<aside class="league-box preview">
-    <h2 class="inline">${agrimaLogo} Classement · J${latest.number}</h2>
+    <h2 class="inline">${agrimaLogo} Classement · Ligue 1</h2>
     <div class="preview-row"><span>#</span>Club<span>J</span><span>Pts</span></div>
-    ${standings.slice(0,5).map((t,i)=>`<button class="preview-row" data-sport="club/${i}">
-      <span>${i+1}</span><span class="inline">${brand(t.name)}${t.name}</span><span>${t.games.length}</span><strong>${t.points}</strong>
+    ${standings.slice(0,5).map((t,i)=>`<button class="preview-row" data-sport="${clubKey(t.name)}">
+      <span>${i+1}</span><span class="inline">${brand(t.name)}${t.name}</span><span>${t.played}</span><strong>${t.points}</strong>
     </button>`).join('')}
     <a class="between" href="#classements">Classement complet ${icon('ArrowRight')}</a>
     <a class="between" href="#classements/buteurs">Meilleurs buteurs ${icon('ChevronRight')}</a>
@@ -55,32 +80,41 @@ function results(ctx){
   return `<div class="results-layout"><div>
     ${tabs('resultats',items,demo?'demo':round?section:'')}
     ${demo?`<div class="league-box sports demo-list"><h2>Matchs du calendrier</h2>${demoNote}${recentGames().map(m=>resultRow(m,brand)).join('')}</div>`:
-      (round?[round]:matchdays).map(d=>roundCard(d,ctx)).join('')+source}
+      (round?[round]:matchdays).map(d=>roundCard(d,ctx)).join('')+archiveNote}
     </div>${standingsPreview(ctx)}</div>`
 }
 function directory({brand,icon}){
   const cards=standings.map((t,i)=>({t,i})).sort((a,b)=>a.t.name.localeCompare(b.t.name,'fr'))
   return `<div class="between teams-heading"><h2>Les ${cards.length} clubs</h2>
     <label class="club-search">${icon('Search')}<input type="search" placeholder="Rechercher un club" aria-label="Rechercher un club"></label></div>
-    <div class="club-grid">${cards.map(({t,i})=>`<button class="league-box club-card" data-sport="club/${i}" data-name="${t.name}">
+    <div class="club-grid">${cards.map(({t,i})=>`<button class="league-box club-card" data-sport="${clubKey(t.name)}" data-name="${t.name}">
       ${brand(t.name)}<span><strong>${t.name}</strong><small>${position(i)} · ${t.points} pts</small></span>${icon('ChevronRight')}
     </button>`).join('')}</div>
-    <p class="no-club" hidden role="status">Aucun club trouvé.</p>${source}`
+    <p class="no-club" hidden role="status">Aucun club trouvé.</p>${source()}`
 }
 function nationalTeam(){
   const [name,body]=selectionView()
   return `<section class="sports national-team"><h2>${name}</h2>${body}</section>`
 }
+function form(t){
+  if(!t.form)return '—'
+  return `<span class="form-strip" title="Du plus récent au plus ancien">${t.form.slice(0,5).map(r=>`<span class="form-${r}">${r}</span>`).join('')}</span>`
+}
+function leagueRows(brand){
+  return standings.map((t,i)=>`<tr>
+      <td>${i+1}</td><th scope="row"><button class="inline" data-sport="${clubKey(t.name)}">${brand(t.name)}${t.name}</button></th>
+      <td>${t.played}</td><td>${t.wins}</td><td>${t.draws}</td><td>${t.losses}</td>
+      <td class="extra">${t.scored??'—'}</td><td class="extra">${t.conceded??'—'}</td>
+      <td>${diff(t.diff)}</td><td class="points">${t.points}</td><td class="extra">${form(t)}</td>
+    </tr>`).join('')
+}
 function leagueTable({brand}){
   return `<div class="league-box board"><table aria-label="Classement de Ligue 1 Agrima">
     <thead><tr><th>#</th><th>Club</th><th>J</th><th>V</th><th>N</th><th>D</th><th class="extra">BP</th><th class="extra">BC</th><th>Diff.</th><th>Pts</th><th class="extra">Forme</th></tr></thead>
-    <tbody>${standings.map((t,i)=>`<tr>
-      <td>${i+1}</td><th scope="row"><button class="inline" data-sport="club/${i}">${brand(t.name)}${t.name}</button></th>
-      <td>${t.games.length}</td><td>${t.wins}</td><td>${t.draws}</td><td>${t.losses}</td><td class="extra">${t.scored}</td><td class="extra">${t.conceded}</td>
-      <td>${diff(t.diff)}</td><td class="points">${t.points}</td><td class="extra">${form(t)}</td>
-    </tr>`).join('')}</tbody>
+    <tbody>${leagueRows(brand)}</tbody>
     </table></div>
-    <p class="league-source">J = matchs joués · V = victoires · N = nuls · D = défaites · BP = buts pour · BC = buts contre · Diff. = différence de buts · Pts = points</p>`
+    <p class="league-source">J = matchs joués · V = victoires · N = nuls · D = défaites · BP = buts pour · BC = buts contre · Diff. = différence de buts · Pts = points<br>
+    Les buts et la forme sont calculés à partir des résultats archivés. Un tiret indique que ces résultats sont incomplets.</p>`
 }
 function playersTable(stat){
   const rows=leaders(stat)
@@ -134,7 +168,7 @@ function cupRankings({brand}){
 function rankings(ctx){
   const items=[['','Équipes'],['buteurs','Meilleurs buteurs'],['passeurs','Meilleurs passeurs']]
   const active=items.find(([id])=>id===ctx.section)?.[0]||''
-  return tabs('classements',items,active)+(active?playersTable(active==='buteurs'?'goals':'assists'):source+leagueTable(ctx))
+  return tabs('classements',items,active)+(active?playersTable(active==='buteurs'?'goals':'assists'):source()+leagueTable(ctx))
 }
 export function renderPage(panel,ctx){
   const {page,title,icon,normalize}=ctx

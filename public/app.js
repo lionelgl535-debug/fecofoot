@@ -1,7 +1,8 @@
 import {clubs,finished,matchStats,matchDuration} from './stats.js'
 import {archiveCrests} from './archives.js'
-import {leaguePages,renderPage} from './pages.js?v=agrima2'
-import {createSports} from './sports.js?v=agrima2'
+import {leaguePages,renderPage,updateRanking} from './pages.js?v=live1'
+import {refreshRanking,standings} from './live.js'
+import {createSports} from './sports.js?v=live1'
 import {breakdown,mobileNumber,operators} from './payment.js'
 import {agrimaLogo,animateCalendar,createReel,matchup,scrollBehavior} from './motion.js?v=agrima2'
 import {dayMs,weekMs,watOffset,today,monday,formatDate,longDate,price,categories,venues,teams,competitions,schedule,findMatch,highlights} from './catalog.js'
@@ -520,6 +521,13 @@ modal.addEventListener('change',e=>{
   if(e.target.name==='tribune'){draft.category=Number(e.target.value);updateTotal()}
 
 })
+async function syncRanking(){
+  const panel=$('#league-page')
+  if(document.hidden||!panel.querySelector('.ranking-source,.preview'))return
+  const previous=standings
+  const fresh=await refreshRanking()
+  updateRanking(panel,{brand,icon},fresh&&JSON.stringify(previous)!==JSON.stringify(standings))
+}
 function route(){
   if($('#reel').open)$('#reel').close()
   if(modal.open&&!busy)modal.close()
@@ -547,6 +555,7 @@ function route(){
   if(title){
     setZoom(false)
     renderPage(panel,{page,section,title,brand,icon,normalize,shortDate})
+    syncRanking()
     window.scrollTo(0,0)
     return
   }
@@ -586,6 +595,8 @@ function syncClock(){
   if(initialized&&$('#league-page').hidden)calendar()
 }
 window.addEventListener('pageshow',syncClock)
+setInterval(syncRanking,60000)
+document.addEventListener('visibilitychange',syncRanking)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncClock()})
 route()
 syncClock()

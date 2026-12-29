@@ -1,5 +1,5 @@
 // Saison 2026-2027. Feuilles de match de la FECOFOOT.
-// https://fecofoot.cg/linafoot-saison-2023-2024/ (J1 à J3) et accueil (J4).
+// https://fecofoot.cg/linafoot-saison-2023-2024/ (J1 à J3) et accueil (J4 et J5).
 import {fourthRound} from './archives.js'
 
 const rounds=[
@@ -36,7 +36,17 @@ const rounds=[
     [6,'ASP','AS Cheminots',1,3,'asp-vs-cheminots'],
     [6,'AS Otohô','AS BNG',3,1,'as-otoho-vs-bng-2']
   ]],
-  [12,fourthRound]
+  [12,fourthRound],
+  [12,[
+    [17,'V. Club','ASP',2,2,'v-club-vs-asp'],
+    [17,'FC Nathalys','KFA',1,2,'nathalys-vs-kfa'],
+    [18,'AS Otohô','Étoile du Congo',2,1,'as-otoho-vs-etoile-2'],
+    [18,'Real Kondzo','AS Juk',2,1,'kondzo-vs-juk-2'],
+    [19,'AS Vegas','Diables Noirs',0,1,'as-vegas-vs-dns'],
+    [19,'AS BNG','Red Stars',1,0,'bng-vs-red-stars'],
+    [20,'JS Talangaï','CARA Brazzaville',3,1,'jst-vs-cara-2'],
+    [20,'Inter Club','RCB',3,1,'inter-vs-red-stars']
+  ]]
 ]
 export const matchdays=rounds.map(([month,rows],i)=>({
   number:i+1,
@@ -49,17 +59,19 @@ export const matchdays=rounds.map(([month,rows],i)=>({
 const order=['AS Otohô','JS Talangaï','FC Nathalys','Diables Noirs','AC Léopards',
   'AS Cheminots','KFA','Real Kondzo','AS Vegas','CARA Brazzaville','Étoile du Congo',
   'AS Juk','Inter Club','Red Stars','V. Club','ASP','AS BNG','RCB']
-export const standings=order.map(name=>{
-  const games=matchdays.flatMap(d=>d.games).filter(g=>g.home===name||g.away===name)
-  let scored=0,conceded=0
-  const form=games.map(g=>{
-    const [a,b]=g.home===name?[g.x,g.y]:[g.y,g.x]
-    scored+=a
-    conceded+=b
-    return a>b?'V':a===b?'N':'D'
-  })
-  const wins=form.filter(r=>r==='V').length
-  const draws=form.filter(r=>r==='N').length
-  return {name,games,form,wins,draws,losses:games.length-wins-draws,scored,conceded,
-    diff:scored-conceded,points:wins*3+draws}
-}).sort((a,b)=>b.points-a.points||b.diff-a.diff)
+export function archivedStandings(days){
+  return order.map(name=>{
+    const games=days.flatMap(d=>d.games).filter(g=>g.home===name||g.away===name)
+    let scored=0,conceded=0
+    const form=games.map(g=>{
+      const [a,b]=g.home===name?[g.x,g.y]:[g.y,g.x]
+      scored+=a
+      conceded+=b
+      return a>b?'V':a===b?'N':'D'
+    })
+    const wins=form.filter(r=>r==='V').length
+    const draws=form.filter(r=>r==='N').length
+    return {name,games,form,wins,draws,losses:games.length-wins-draws,scored,conceded,
+      diff:scored-conceded,points:wins*3+draws}
+  }).sort((a,b)=>b.points-a.points||b.diff-a.diff)
+}
