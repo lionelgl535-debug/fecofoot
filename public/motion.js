@@ -1,5 +1,7 @@
 import {clubs,finished,matchStats} from './stats.js'
-import {longDate,price} from './catalog.js'
+import {competitions,longDate,price} from './catalog.js'
+
+export const agrimaLogo='<img class="agrima-logo" src="images/ligue-1-agrima.jpg" alt="">'
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 export const scrollBehavior=()=>reduced.matches?'instant':'smooth'
@@ -29,7 +31,7 @@ export function matchup(match,brand,center='VS',interactive=false){
     return `<${tag} class="rival" ${interactive?'data-sport="team/'+clubs.indexOf(name)+'"':''}><span class="crest">${brand(name)}</span><strong>${name}</strong></${tag}>`
   }
   return `<div class="broadcast">
-    <div class="competition">${match.competition}</div>
+    <div class="competition">${match.competition===competitions[0]?agrimaLogo:''}${match.competition}</div>
     <div class="teams-on-air">${side(match.home)}<span class="versus">${center}</span>${side(match.away)}</div>
   </div>`
 }

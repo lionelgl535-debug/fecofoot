@@ -1,9 +1,9 @@
 import {clubs,finished,matchStats,matchDuration} from './stats.js'
 import {archiveCrests} from './archives.js'
-import {leaguePages,renderPage} from './pages.js?v=cup'
-import {createSports} from './sports.js?v=teams'
+import {leaguePages,renderPage} from './pages.js?v=agrima'
+import {createSports} from './sports.js?v=agrima'
 import {breakdown,mobileNumber,operators} from './payment.js'
-import {animateCalendar,createReel,matchup,scrollBehavior} from './motion.js?v=dots'
+import {agrimaLogo,animateCalendar,createReel,matchup,scrollBehavior} from './motion.js?v=agrima'
 import {dayMs,weekMs,watOffset,today,monday,formatDate,longDate,price,categories,venues,teams,competitions,schedule,findMatch,highlights} from './catalog.js'
 const $ = selector => document.querySelector(selector)
 const icon = name => `<svg aria-hidden="true"><use href="icons.svg#${name}"/></svg>`
@@ -31,7 +31,7 @@ function card(m){
   const closed = m.kickoff<=Date.now()
   const done=finished(m)
   return `<article class="card">
-    <div class="between card-head"><span class="inline league">${icon('Trophy')}${m.competition===competitions[2]?'Match amical':m.competition}</span>
+    <div class="between card-head"><span class="inline league">${m.competition===competitions[0]?agrimaLogo:icon('Trophy')}${m.competition===competitions[2]?'Match amical':m.competition}</span>
     <span class="inline">${icon('Calendar')}${shortDate(m.date)}</span></div>
     <div class="duel">${teamLink(m.home)}<div class="time">${done?score(m):m.time}<small>${done?'Terminé':closed?'En cours':'VS'}</small></div>${teamLink(m.away)}</div>
     <p class="inline place">${icon('MapPin')}${m.stadium}, ${m.city}</p>
@@ -63,7 +63,7 @@ function matchSlot(m){
   return `<button class="slot league-${index}" data-buy="${m.id}" ${closed?'disabled':''} title="${label}" aria-label="${label}">
     <strong>${m.time.replace(':','<i>h</i>')}</strong>
     <small>${closed?'En cours':'Dès '+price(m.prices[0])}</small>
-    <span class="ribbon"><span>${index===2?'Match amical':m.competition}</span><abbr>${['L1','Coupe','Amical'][index]}</abbr></span>
+    <span class="ribbon"><span>${index===0?agrimaLogo:''}${index===2?'Match amical':m.competition}</span><abbr>${['L1','Coupe','Amical'][index]}</abbr></span>
   </button>`
 }
 function matchDetails(m){

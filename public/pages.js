@@ -1,7 +1,8 @@
 import {matchdays,standings} from './league.js'
 import {clubs,leaders,recentGames} from './stats.js'
-import {portrait,resultRow,selectionView} from './sports.js?v=teams'
+import {portrait,resultRow,selectionView} from './sports.js?v=agrima'
 import {formatDate} from './catalog.js'
+import {agrimaLogo} from './motion.js?v=agrima'
 
 export const leaguePages=new Map([
   ['resultats','Résultats'],['equipes','Clubs'],['equipes/selection','Sélection nationale'],
@@ -23,7 +24,7 @@ function tabs(page,items,active){
 
 function standingsPreview({brand,icon}){
   return `<aside class="league-box preview">
-    <h2 class="inline">${icon('Trophy')} Classement · J${latest.number}</h2>
+    <h2 class="inline">${agrimaLogo} Classement · J${latest.number}</h2>
     <div class="preview-row"><span>#</span>Club<span>J</span><span>Pts</span></div>
     ${standings.slice(0,5).map((t,i)=>`<button class="preview-row" data-sport="club/${i}">
       <span>${i+1}</span><span class="inline">${brand(t.name)}${t.name}</span><span>${t.games.length}</span><strong>${t.points}</strong>
@@ -141,7 +142,7 @@ export function renderPage(panel,ctx){
   const cup=page==='classements'&&ctx.section==='coupe'
   const content={resultats:results,equipes:national?nationalTeam:directory,classements:cup?cupRankings:rankings}
   const subtitle=national?ctx.brand('Congo')+' Congo · Diables rouges':
-    cup?`${icon('Trophy')} Édition masculine <span>·</span> 2026`:`${icon('Trophy')} Ligue 1 Agrima <span>·</span> ${season}`
+    cup?`${icon('Trophy')} Édition masculine <span>·</span> 2026`:`${agrimaLogo} Ligue 1 Agrima <span>·</span> ${season}`
   const link=national?['equipes','Voir les clubs']:cup?['classements','Voir la Ligue 1']:
     page==='classements'?['resultats','Voir les résultats']:['classements','Voir le classement']
   panel.innerHTML=`<div class="league-banner"><div class="wrap between">

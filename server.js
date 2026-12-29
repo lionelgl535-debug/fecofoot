@@ -7,7 +7,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {quoteOrder} from './public/order.js'
 
 const root = resolve('public')
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.ttf':'font/ttf','.txt':'text/plain'}
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.ttf':'font/ttf','.txt':'text/plain'}
 mkdirSync('data',{recursive:true})
 const db = new DatabaseSync(process.env.TICKET_DB || 'data/tickets.sqlite')
 db.exec(`CREATE TABLE IF NOT EXISTS orders (
