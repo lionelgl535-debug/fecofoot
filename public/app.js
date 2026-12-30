@@ -1,10 +1,11 @@
-import {clubs,finished,matchStats,matchDuration} from './stats.js'
+import {refreshFixtures} from './official.js'
+import {clubs,finished,matchAt,matchClock,matchDuration} from './stats.js?v=match1'
 import {archiveCrests} from './archives.js'
-import {leaguePages,renderPage,updateRanking} from './pages.js?v=live1'
+import {leaguePages,renderPage,updateRanking,refreshResults} from './pages.js?v=match1'
 import {refreshRanking,standings} from './live.js'
-import {createSports} from './sports.js?v=live1'
+import {createSports} from './sports.js?v=match1'
 import {breakdown,mobileNumber,operators} from './payment.js'
-import {agrimaLogo,animateCalendar,createReel,matchup,scrollBehavior} from './motion.js?v=agrima2'
+import {agrimaLogo,animateCalendar,createReel,matchup,scrollBehavior} from './motion.js?v=match1'
 import {dayMs,weekMs,watOffset,today,monday,formatDate,longDate,price,categories,venues,teams,competitions,schedule,findMatch,highlights} from './catalog.js'
 const $ = selector => document.querySelector(selector)
 const icon = name => `<svg aria-hidden="true"><use href="icons.svg#${name}"/></svg>`
@@ -24,7 +25,7 @@ const brand = team => crests[team] ? `<img src="images/${crests[team]}.png" alt=
 const playWeek=createReel({dialog:$('#reel'),icon,brand})
 const homeReel=createReel({hero:$('.hero'),icon,brand})
 const sports=createSports({modal,openModal,brand,icon,facts})
-const score=m=>matchStats(m).map(side=>side.goals).join(' – ')
+const score=m=>matchAt(m).map(side=>side.goals).join(' – ')
 const teamLink=name=>`<button class="team" data-sport="team/${clubs.indexOf(name)}">${brand(name)}${name}</button>`
 const team = name => `<div class="team">${brand(name)}${name}</div>`
 const duel = m => `<div class="duel">${team(m.home)}<div class="time">${m.time}<small>VS</small></div>${team(m.away)}</div>`
@@ -34,10 +35,10 @@ function card(m){
   return `<article class="card">
     <div class="between card-head"><span class="inline league">${m.competition===competitions[0]?agrimaLogo:icon('Trophy')}${m.competition===competitions[2]?'Match amical':m.competition}</span>
     <span class="inline">${icon('Calendar')}${shortDate(m.date)}</span></div>
-    <div class="duel">${teamLink(m.home)}<div class="time">${done?score(m):m.time}<small>${done?'Terminé':closed?'En cours':'VS'}</small></div>${teamLink(m.away)}</div>
+    <div class="duel">${teamLink(m.home)}<div class="time">${done?score(m):closed?`<span data-score="${m.id}">${score(m)}</span>`:m.time}<small>${done?'Terminé':closed?`<span class="live-clock" data-clock="${m.id}">${matchClock(m).label}</span>`:'VS'}</small></div>${teamLink(m.away)}</div>
     <p class="inline place">${icon('MapPin')}${m.stadium}, ${m.city}</p>
-    ${done?`<div class="between buy"><span>Score simulé<b>${m.time}</b></span><button class="primary btn" data-sport="match/${m.id}">Stats du match ${icon('ChevronRight')}</button></div>`:`<div class="between buy"><span>À partir de<b>${price(m.prices[0])}</b></span>
-    <button class="primary btn" data-buy="${m.id}" ${closed?'disabled':''}>${closed?'Vente fermée':icon('Ticket')+'Acheter'}</button></div>`}
+    ${closed?`<div class="between buy"><span>${done?'Score simulé':'Direct simulé'}<b>${m.time}</b></span><button class="primary btn" data-sport="match/${m.id}">${done?'Stats du match':'Suivre le match'} ${icon('ChevronRight')}</button></div>`:`<div class="between buy"><span>À partir de<b>${price(m.prices[0])}</b></span>
+    <button class="primary btn" data-buy="${m.id}">${icon('Ticket')}Acheter</button></div>`}
   </article>`
 }
 function weekLabel(start) {
@@ -49,7 +50,7 @@ function weekLabel(start) {
 }
 function matchBand(m){
   const club = name => `<button class="club" data-sport="team/${clubs.indexOf(name)}" aria-label="Fiche de l’équipe ${name}">${brand(name)}<span>${name}</span></button>`
-  const details=finished(m)?`data-sport="match/${m.id}"`:`data-details="${m.id}"`
+  const details=m.kickoff<=Date.now()?`data-sport="match/${m.id}"`:`data-details="${m.id}"`
   return `<div class="match-band">
     <div class="lineup">${club(m.home)}${club(m.away)}</div>
     <button class="ground" ${details} aria-label="Détails du match ${m.home} contre ${m.away} à ${m.city}"><b>${icon('MapPin')}${m.city}</b><span>${m.stadium}</span></button>
@@ -57,13 +58,15 @@ function matchBand(m){
 }
 function matchSlot(m){
   const closed = m.kickoff <= Date.now()
+  if(closed&&!finished(m))return `<button class="slot final-score playing" data-sport="match/${m.id}" aria-label="${m.home} contre ${m.away}, suivre le match simulé">
+      <strong data-score="${m.id}">${score(m)}</strong><small data-clock="${m.id}">${matchClock(m).label}</small><span class="ribbon"><span>Direct · Démo</span><abbr>Démo</abbr></span></button>`
   if(finished(m))return `<button class="slot final-score" data-sport="match/${m.id}" aria-label="${m.home} ${score(m)} ${m.away}, résultat simulé et statistiques des joueurs">
       <strong>${score(m)}</strong><small>Voir les stats</small><span class="ribbon"><span>Terminé · Démo</span><abbr>Fin</abbr></span></button>`
-  const label = [m.home+' contre '+m.away, longDate(m.date), m.time, m.competition, m.stadium, m.city, closed?'Vente fermée':'À partir de '+price(m.prices[0])].join(', ')
+  const label = [m.home+' contre '+m.away, longDate(m.date), m.time, m.competition, m.stadium, m.city, 'À partir de '+price(m.prices[0])].join(', ')
   const index = competitions.indexOf(m.competition)
-  return `<button class="slot league-${index}" data-buy="${m.id}" ${closed?'disabled':''} title="${label}" aria-label="${label}">
+  return `<button class="slot league-${index}" data-buy="${m.id}" title="${label}" aria-label="${label}">
     <strong>${m.time.replace(':','<i>h</i>')}</strong>
-    <small>${closed?'En cours':'Dès '+price(m.prices[0])}</small>
+    <small>Dès ${price(m.prices[0])}</small>
     <span class="ribbon"><span>${index===0?agrimaLogo:''}${index===2?'Match amical':m.competition}</span><abbr>${['L1','Coupe','Amical'][index]}</abbr></span>
   </button>`
 }
@@ -146,7 +149,8 @@ function calendar(direction=0){
   }
   if($('#league-page').hidden){
     const film=highlights(start,selected,day)
-    homeReel(film.matches,weekLabel(film.start))
+    const playing=selected.filter(m=>m.kickoff<=Date.now()&&!finished(m))
+    homeReel(playing.length?[...playing,...selected.filter(m=>m.kickoff>Date.now())]:film.matches,weekLabel(playing.length?start:film.start))
   }
   $('#days').innerHTML=`<button class="day" data-day="-1" aria-pressed="${day===-1}">${icon('CalendarDays')}<span class="all-text">Tous les jours</span></button>`+
     ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map((label,i)=>{
@@ -491,7 +495,7 @@ document.addEventListener('click',e=>{
   if(!button){e.target.closest('.match-band')?.querySelector('.ground').click();return}
   const d=button.dataset
   if(d.action)actions[d.action]()
-  if(d.sport||d.tab)sports(button)
+  if(d.sport||d.tab){sports(button);if(modal.querySelector('.match-ranks'))syncRanking()}
   if('day' in d){day=Number(d.day);calendar();$(`[data-day="${day}"]`).focus({preventScroll:true})}
   if(d.week){week+=Number(d.week);day=-1;calendar(Number(d.week))}
   if(d.remove){
@@ -508,7 +512,7 @@ document.addEventListener('click',e=>{
   }
   if(d.buy){
     const fixture=findMatch(d.buy)
-    if(fixture.kickoff<=Date.now()){calendar();openModal('Vente fermée','<p>Ce match a déjà commencé.</p>');return}
+    if(fixture.kickoff<=Date.now()){calendar();sports({dataset:{sport:'match/'+fixture.id}});return}
     draft={fixture,qty:1,category:0,buyer:'',phone:'',includeContact:false}
     selectSeats()
   }
@@ -523,10 +527,12 @@ modal.addEventListener('change',e=>{
 })
 async function syncRanking(){
   const panel=$('#league-page')
-  if(document.hidden||!panel.querySelector('.ranking-source,.preview'))return
+  if(document.hidden||(!panel.querySelector('.ranking-source,.preview')&&!modal.querySelector('.match-ranks')))return
   const previous=standings
   const fresh=await refreshRanking()
-  updateRanking(panel,{brand,icon},fresh&&JSON.stringify(previous)!==JSON.stringify(standings))
+  const changed=fresh&&JSON.stringify(previous)!==JSON.stringify(standings)
+  updateRanking(panel,{brand,icon},changed)
+  if(changed)document.dispatchEvent(new Event('ranking-changed'))
 }
 function route(){
   if($('#reel').open)$('#reel').close()
@@ -555,6 +561,7 @@ function route(){
   if(title){
     setZoom(false)
     renderPage(panel,{page,section,title,brand,icon,normalize,shortDate})
+    refreshResults(brand)
     syncRanking()
     window.scrollTo(0,0)
     return
@@ -598,5 +605,36 @@ window.addEventListener('pageshow',syncClock)
 setInterval(syncRanking,60000)
 document.addEventListener('visibilitychange',syncRanking)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncClock()})
+async function syncMatches(){
+  if(document.hidden)return
+  await refreshFixtures()
+  refreshResults(brand)
+  document.dispatchEvent(new Event('fixtures-updated'))
+}
+let scoreMinute=Math.floor(Date.now()/60000)
+function updateScores(){
+  if(document.hidden)return
+  const current=Date.now()
+  for(const el of document.querySelectorAll('[data-clock]')){
+    const m=findMatch(el.dataset.clock)
+    if(!m)continue
+    const label=matchClock(m,current).label
+    if(el.textContent!==label)el.textContent=label
+  }
+  const minute=Math.floor(current/60000)
+  if(minute===scoreMinute)return
+  scoreMinute=minute
+  document.dispatchEvent(new Event('demo-minute'))
+  for(const el of document.querySelectorAll('[data-score]')){
+    const m=findMatch(el.dataset.score)
+    if(!m)continue
+    const value=score(m)
+    if(el.textContent!==value)el.textContent=value
+  }
+}
+setInterval(updateScores,1000)
+setInterval(syncMatches,60000)
+document.addEventListener('visibilitychange',syncMatches)
 route()
 syncClock()
+syncMatches()

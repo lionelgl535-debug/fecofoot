@@ -1,9 +1,9 @@
 import {selection,selectionStaff,internationals} from './archives.js'
-import {clubs,matchStats,summary,leagueGames,staff} from './stats.js'
+import {clubs,matchStats,matchAt,summary,leagueGames,staff} from './stats.js?v=match1'
 import {findMatch,longDate} from './catalog.js'
 import {standings} from './live.js'
-import {matchdays} from './league.js?v=live1'
-import {matchup} from './motion.js?v=agrima2'
+import {matchCentre} from './match-centre.js'
+import {officialGames,publishedGames,officialScore} from './official.js'
 
 const sheets=[
   ['players-a',[0,157,305,444,585,725,863,994,1122],[0,164,326,484,642,793,926,1050,1167,1285,1402]],
@@ -85,34 +85,20 @@ export function createSports({modal,openModal,brand,icon,facts}){
         Ligue 1 Agrima · ${rank+1}${rank===0?'ᵉʳ':'ᵉ'} · ${t.points} points</div></div>
         ${metrics([['Victoires',t.wins],['Nuls',t.draws],['Défaites',t.losses],['Buts marqués',t.scored??'—'],['Buts encaissés',t.conceded??'—'],['Différence',t.diff]])}
         ${demo?`<button class="btn outline wide" data-sport="${clubRoute(t.name)}">Joueurs et staff · Démo ${icon('ChevronRight')}</button>`:'<p class="stats-note">Effectif et staff indisponibles pour ce club.</p>'}
-        <h3>Résultats archivés · J1 à J${matchdays[0].number}</h3>
-        ${t.games.map(g=>`<a class="result-row" href="${g.url}" target="_blank" rel="noopener">
-          <small>${longDate(g.date)} ↗</small><span>${g.home}${brand(g.home)}</span><b>${g.x} – ${g.y}</b><span>${brand(g.away)}${g.away}</span></a>`).join('')}`]
+        <h3>Matchs de Ligue 1 · 2026–2027</h3>
+        ${publishedGames().filter(g=>g.home===t.name||g.away===t.name).map(g=>`<button class="result-row" data-sport="official/${g.id}">
+          <small>${longDate(g.date)} · ${officialScore(g)?'Stats du match':'En attente'}</small><span>${g.home}${brand(g.home)}</span><b>${officialScore(g)||'–'}</b><span>${brand(g.away)}${g.away}</span></button>`).join('')}`]
     }
-    if(view==='match'){
-      const m=findMatch(id)
-      const sides=matchStats(m)
-      const [a,b]=sides
-      const events=sides.flatMap(side=>side.events).sort((a,b)=>a.minute-b.minute)
-      const compare=[['Possession','possession'],['Tirs','shots'],['Tirs cadrés','onTarget'],['Passes','passes'],['Cartons jaunes','yellow']].map(([label,field])=>{
-        const pct=field==='possession'?' %':''
-        const split=a[field]+b[field] ? a[field]*100/(a[field]+b[field]):50
-        return `<div class="bar-stat"><div class="between"><b>${a[field]}${pct}</b>${label}<b>${b[field]}${pct}</b></div><div><i style="width:${split}%"></i></div></div>`
-      }).join('')
-      const active=tab==='squad'?'stats':tab
-      const stats=`<div class="scorers">${events.map(e=>`<span class="side-${e.side}">${e.scorer} · ${e.minute}′</span>`).join('')||'Aucun but'}</div>${compare}`
-      const side=sides[Number(active)]
-      return ['Résultat du match',`<div class="match-poster" ${key.split('/').length>2?'data-static':''}>${matchup(m,brand,a.goals+' – '+b.goals,true)}</div>
-        <div class="match-info">${facts(m)}</div>
-        <h3 class="stats-title">Statistiques du match et des joueurs</h3>
-        ${tabs([['Match','stats'],[a.name,'0'],[b.name,'1']].map(([label,value])=>[label,'match/'+id+'/'+value]),'match/'+id+'/'+active)}
-        ${disclaimer}${active==='stats'?stats:playerList(side.name,side.players,id)}`]
+    if(view==='match'||view==='official'){
+      const official=view==='official'
+      const m=official?officialGames.get(id):findMatch(id)
+      return matchCentre(m,official,tab,{brand,tabs,playerList,facts,disclaimer},fixtureId)
     }
     const leagueOnly=fixtureId==='league'
     const data=summary(name,leagueOnly?leagueGames():undefined)
     if(view==='player'){
       const match=!leagueOnly&&fixtureId&&findMatch(fixtureId)
-      const p=match?matchStats(match).find(s=>s.name===name).players[tab]:data.players[tab]
+      const p=match?matchAt(match).find(s=>s.name===name).players[tab]:data.players[tab]
       return ['Fiche du joueur',`<div class="profile-head">${portrait(p.id)}<div><h3>${p.name}</h3>N° ${p.number} · ${p.position}
         <button data-sport="${clubRoute(name)}">${name} ${icon('ChevronRight')}</button></div></div>
         ${disclaimer}
@@ -139,6 +125,31 @@ export function createSports({modal,openModal,brand,icon,facts}){
     const back=stack.length>1?`<button class="inline sport-back" data-sport="back">${icon('ChevronLeft')}Retour</button>`:''
     openModal(title,`<div class="sports">${back}${body}</div>`)
   }
+  // Rafraîchir le panneau en place sans fermer les fiches ou perdre le défilement.
+  function tick(event){
+    if(!modal.open||!modal.querySelector('.sports'))return
+    const key=stack.at(-1)
+    if(!key)return
+    const [view,id]=key.split('/')
+    const game=view==='match'?findMatch(id):view==='player'?findMatch(key.split('/')[3]):null
+    if(view!=='official'&&view!=='club'&&!game)return
+    if(event.type==='demo-minute'&&!game)return
+    if(event.type==='fixtures-updated'&&game)return
+    const [title,body]=render(key)
+    const panel=modal.querySelector('.sports')
+    const focused=document.activeElement
+    const index=[...panel.querySelectorAll('button,summary,a')].indexOf(focused)
+    const expanded=[...panel.querySelectorAll('details')].map(d=>d.open)
+    const scroll=modal.scrollTop
+    const back=panel.querySelector('.sport-back')
+    panel.innerHTML=body
+    if(back)panel.prepend(back)
+    panel.querySelectorAll('details').forEach((d,i)=>d.open=!!expanded[i])
+    modal.querySelector('#modal-title').textContent=title
+    panel.querySelectorAll('button,summary,a')[index]?.focus({preventScroll:true})
+    modal.scrollTop=scroll
+  }
+  for(const type of ['fixtures-updated','demo-minute','ranking-changed'])document.addEventListener(type,tick)
   return button=>{
     const {sport,tab}=button.dataset
     if(sport==='back'){stack.pop();visit(stack.at(-1),true)}

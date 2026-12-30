@@ -43,10 +43,10 @@ div.preview-row span{text-align:center}
 .score-line button{display:flex;align-items:center;gap:12px;text-align:left;line-height:1.25;font-weight:700}
 .score-line button:first-of-type{flex-direction:row-reverse;text-align:right}
 .score-line button:hover span{text-decoration:underline}
-.score-line a{display:block;background:#073d2c;color:white;font-size:17px;letter-spacing:.035em;font-weight:800;text-align:center;min-width:76px;padding:6px 10px;border-radius:8px}
-.score-line a:hover{background:var(--green);color:white}
+.score-line .open-score{display:block;background:#073d2c;color:white;font-size:17px;letter-spacing:.035em;font-weight:800;text-align:center;min-width:76px;padding:6px 10px;border-radius:8px}
+.score-line .open-score:hover{background:var(--green);color:white}
 .score-line svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#788e83;box-sizing:content-box;padding:10px}
-.score-line a:hover svg{color:var(--green)}
+.score-line .open-score:hover svg{color:var(--green)}
 .demo-list{padding:22px}
 .teams-heading{margin-bottom:16px;gap:12px}
 .club-search{display:flex;align-items:center;gap:10px;background:white;border-radius:10px;border:1px solid #cfd8d3;padding:10px 14px;color:var(--muted)}
@@ -127,7 +127,7 @@ div.preview-row span{text-align:center}
   .score-line{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:8px 10px 14px;gap:5px 8px}
   .score-line time{grid-column:1/-1;text-align:center;font-size:11px}
   .score-line button{font-size:13px;gap:6px}
-  .score-line a{min-width:56px;font-size:15px;padding:5px}
+  .score-line .open-score{min-width:56px;font-size:15px;padding:5px}
   .score-line svg{top:15px;right:1px;width:13px;height:13px}
   .score-line img,.board img{width:24px;height:24px}
   .board table,.board .points{font-size:13px}
@@ -235,3 +235,9 @@ button.cup-team:is(:hover,:focus-visible){background:#dbf3e5;outline-offset:-3px
   .cup-quarters{grid-template-rows:repeat(2,192px)}
   .cup-bracket{--gap:16px;padding-inline:7px}
 }
+.score-line .open-score{line-height:1.05;white-space:nowrap}
+.open-score small{display:block;margin-top:4px;font-size:10px;color:#c9ead8;letter-spacing:.06em;text-transform:uppercase}
+#now-playing{margin-top:24px}
+.league-open #now-playing,#now-playing[hidden]{display:none}
+#now-playing .result-row,#new-fixtures .result-row{padding-inline:12px}
+#now-playing .result-row img{width:32px;height:32px}

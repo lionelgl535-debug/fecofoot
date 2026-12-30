@@ -1,9 +1,10 @@
 import {matchdays} from './league.js?v=live1'
 import {standings,checkedAt} from './live.js'
-import {clubs,leaders,recentGames} from './stats.js'
-import {portrait,resultRow,selectionView} from './sports.js?v=live1'
+import {clubs,leaders,recentGames} from './stats.js?v=match1'
+import {portrait,resultRow,selectionView} from './sports.js?v=match1'
 import {formatDate} from './catalog.js'
-import {agrimaLogo} from './motion.js?v=agrima2'
+import {gameId,officialGames,officialScore,phase,publishedGames,during} from './official.js'
+import {agrimaLogo} from './motion.js?v=match1'
 
 export const leaguePages=new Map([
   ['resultats','Résultats'],['equipes','Clubs'],['equipes/selection','Sélection nationale'],
@@ -67,10 +68,30 @@ function roundCard({number,games},{brand,icon,shortDate}){
     ${games.map(g=>`<div class="score-line">
       <time datetime="${new Date(g.date).toISOString().slice(0,10)}">${shortDate(g.date)}</time>
       ${club(g.home)}
-      <a href="${g.url}" target="_blank" rel="noopener" aria-label="${g.home} ${g.x} à ${g.y} ${g.away}, feuille de match FECOFOOT" title="Feuille de match FECOFOOT">${g.x} – ${g.y}${icon('ExternalLink')}</a>
+      <button class="open-score" data-sport="official/${gameId(g)}" aria-label="${g.home} contre ${g.away}, statistiques du match et des joueurs"><strong>${officialScore(officialGames.get(gameId(g)))||g.x+' – '+g.y}</strong><small>Stats</small>${icon('ChevronRight')}</button>
       ${club(g.away)}
     </div>`).join('')}
   </section>`
+}
+const archived=new Set(matchdays.flatMap(d=>d.games.map(gameId)))
+export function refreshResults(brand){
+  for(const b of document.querySelectorAll('.open-score')){
+    const m=officialGames.get(b.dataset.sport.split('/')[1])
+    if(m&&officialScore(m))b.querySelector('strong').textContent=officialScore(m)
+  }
+  for(const [id,filter] of [['new-fixtures',m=>!archived.has(m.id)],['now-playing',m=>during(m)]]){
+    const block=document.getElementById(id)
+    if(!block)continue
+    const matches=publishedGames().filter(filter)
+    block.hidden=!matches.length
+    const content=matches.length?`<section class="league-box round sports">
+      <div class="between round-title"><h2>Suivi FECOFOOT</h2><span>Ligue 1 Agrima</span></div>
+      ${matches.map(m=>`<button data-sport="official/${m.id}" class="result-row">
+        <small>${formatDate(m.date,{day:'numeric',month:'short'})} · ${m.time} · ${phase(m)}</small>
+        <span>${m.home}${brand(m.home)}</span><b>${officialScore(m)||'–'}</b><span>${brand(m.away)}${m.away}</span></button>`).join('')}
+    </section>`:''
+    if(block.innerHTML!==content)block.innerHTML=content
+  }
 }
 function results(ctx){
   const {section,brand}=ctx
@@ -79,6 +100,7 @@ function results(ctx){
   const items=[['','Toutes'],...matchdays.map(r=>['j'+r.number,'J'+r.number]),['demo','Démo']]
   return `<div class="results-layout"><div>
     ${tabs('resultats',items,demo?'demo':round?section:'')}
+    ${!demo&&!round?'<div id="new-fixtures"></div>':''}
     ${demo?`<div class="league-box sports demo-list"><h2>Matchs du calendrier</h2>${demoNote}${recentGames().map(m=>resultRow(m,brand)).join('')}</div>`:
       (round?[round]:matchdays).map(d=>roundCard(d,ctx)).join('')+archiveNote}
     </div>${standingsPreview(ctx)}</div>`

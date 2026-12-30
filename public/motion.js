@@ -1,4 +1,4 @@
-import {clubs,finished,matchStats} from './stats.js'
+import {clubs,finished,matchAt} from './stats.js?v=match1'
 import {competitions,longDate,price} from './catalog.js'
 
 export const agrimaLogo='<img class="agrima-logo" src="images/ligue-1-agrima.png" alt="">'
@@ -87,7 +87,8 @@ export function createReel({dialog,hero,icon,brand}){
     const m=matches[index]
     const closed=m.kickoff<=Date.now()
     const intro=!hero&&opening&&!reduced.matches
-    const result=finished(m)?matchStats(m).map(s=>s.goals).join(' – '):''
+    const live=closed&&!finished(m)
+    const result=closed?matchAt(m).map(s=>s.goals).join(' – '):''
     stage.innerHTML=`<div class="shot${intro?' with-intro':''}">
       <div class="beams" aria-hidden="true"></div>
       <div class="streamers" aria-hidden="true">${Array.from({length:26},(_,n)=>`<i style="--x:${(n*37)%99}%;--delay:-${(n*17)%61/10}s;--fall:${4+n%5}s"></i>`).join('')}</div>
@@ -97,18 +98,19 @@ export function createReel({dialog,hero,icon,brand}){
       <div class="wipe" aria-hidden="true"></div>
       ${intro?`<div class="ident" aria-hidden="true"><img src="images/fecofoot.png" alt=""><strong>Matchs de la semaine</strong><span>${el('.period').textContent}</span></div>`:''}
     </div>`
+    if(live)stage.querySelector('.versus').dataset.score=m.id
     if(hero){
       stage.querySelector('.teams-on-air').setAttribute('role','heading')
       stage.querySelector('.teams-on-air').setAttribute('aria-level','1')
-      el('.reel-top .inline').innerHTML=icon('Star')+(result?'Résultat':closed?'En cours':'À la une')+' <small>Démo</small>'
+      el('.reel-top .inline').innerHTML=icon('Star')+(live?'Direct':result?'Résultat':'À la une')+' <small>Démo</small>'
     }
-    buy.disabled=closed&&!result
+    buy.disabled=false
     delete buy.dataset.buy
     delete buy.dataset.sport
     if(result)buy.dataset.sport='match/'+m.id
     else buy.dataset.buy=m.id
-    buy.innerHTML=result?'Voir les statistiques':closed?'Vente fermée':icon('Ticket')+'À partir de '+price(m.prices[0])
-    buy.setAttribute('aria-label',result?'Voir les statistiques':closed?'Vente fermée':`À partir de ${price(m.prices[0])} · Acheter un billet pour ${m.home} contre ${m.away}`)
+    buy.innerHTML=live?'Suivre le match':result?'Voir les statistiques':icon('Ticket')+'À partir de '+price(m.prices[0])
+    buy.setAttribute('aria-label',live?'Suivre le match':result?'Voir les statistiques':`À partir de ${price(m.prices[0])} · Acheter un billet pour ${m.home} contre ${m.away}`)
     const segments=el('.segments')
     if(!segments.children.length){
       segments.innerHTML=matches.map((item,i)=>

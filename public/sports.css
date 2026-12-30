@@ -100,3 +100,44 @@ button.team:hover{color:var(--green);text-decoration:underline}
 .sports .match-poster button.rival:hover strong,.content .match-poster button.rival:hover strong{color:var(--yellow)}
 .sports .match-poster button.rival,.content .match-poster button.rival{color:white}
 .sports .match-poster[data-static] *{animation:none}
+
+/* Centre du match */
+.live-clock{color:#b32937;font-variant-numeric:tabular-nums}
+.slot.playing,.slot.playing:hover:enabled{background:#81263a}
+.slot.playing .ribbon{background:#ffe0e6;color:#8b1931}
+.match-state{margin:14px auto 0;width:fit-content;border-radius:20px;padding:4px 12px;background:#002518c4;font-weight:750;font-size:13px;color:var(--yellow);font-variant-numeric:tabular-nums}
+.sports .match-meta{text-align:center}
+.match-ranks{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:12px 0;text-align:center}
+.match-ranks button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;background:#edf6f1;padding:8px;color:#00442f;font-size:14px}
+.match-ranks img{width:23px;height:23px;object-fit:contain}
+.match-ranks small{grid-column:1/-1;color:var(--muted)}
+.sports .missing{padding:14px;border:1px solid var(--border);border-radius:12px;background:#f6f8f7}
+.scorers span{font-weight:700}
+.scorers small{display:block;font-weight:500}
+.player-facts{border-bottom:1px solid var(--border);padding:12px 0}
+.player-facts summary{cursor:pointer;font-weight:700}
+.player-facts .between{padding-top:8px}
+.lineups{text-align:center;font-weight:700;color:var(--green)}
+.pitch{position:relative;isolation:isolate;background:repeating-linear-gradient(0deg,#076241 0 5%,#0d6b4a 5% 10%);border-radius:14px;margin:9px auto;padding:12px;max-width:460px}
+.pitch:before,.pitch:after,.pitch-half:after,.pitch-half:before{content:"";position:absolute;pointer-events:none;z-index:-1;border:1px solid #ffffff73}
+.pitch:before{inset:12px;border-radius:2px}
+.pitch:after{width:23%;aspect-ratio:1;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
+.pitch-half{position:relative;display:flex;flex-direction:column;gap:8px;padding:7px 0 17px}
+.pitch-half.side-1{flex-direction:column-reverse;padding:17px 0 7px;border-top:1px solid #ffffff73}
+.pitch-half:before,.pitch-half:after{inset:0 26% auto;height:26%;border-top:0}
+.pitch-half:after{inset-inline:39%;height:10%}
+.pitch-half.side-1:before,.pitch-half.side-1:after{top:auto;bottom:0;transform:rotate(180deg)}
+.pitch-half>div{display:flex;justify-content:space-around}
+.pitch-half button{min-width:0;flex:0 1 26%;text-align:center;color:white}
+.pitch-half b{display:grid;place-items:center;margin:auto;background:var(--yellow);color:#153527;width:31px;height:31px;border-radius:50%;border:2px solid white;box-shadow:0 3px 7px #001b185c;font-size:14px}
+.pitch-half.side-1 b{color:white;background:#b82a3b}
+.pitch-half button:hover b{outline:3px solid #ffffff73}
+.pitch-half span{display:block;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.6;text-shadow:0 1px 3px #001926}
+@media(max-width:540px){
+  .sports:has(.match-state) .sport-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sports:has(.match-state) .sport-tabs button{font-size:13px}
+  .match-ranks button{font-size:12px}
+  .pitch{padding:7px}
+  .pitch:before{inset:7px}
+  .pitch-half span{font-size:10px}
+}

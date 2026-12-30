@@ -48,7 +48,7 @@ export function matchStats(m){
       p.onTarget=Math.max(p.onTarget,p.goals)
       p.shots=Math.max(p.shots,p.onTarget)
       players[assist].assists++
-      events.push({minute:1+pick(key+115+g,90),scorer:p.name,side})
+      events.push({minute:1+pick(key+115+g,90),scorer:p.name,assist:players[assist].name,side})
     }
     const sum=stat=>players.reduce((a,p)=>a+p[stat],0)
     return {name,players,goals,events,possession:side?100-possession:possession,shots:sum('shots'),onTarget:sum('onTarget'),passes:sum('passes'),yellow:sum('yellow')}
@@ -83,5 +83,36 @@ export function leaders(stat){
   return players.map((p,i)=>{
     if(!i||p[stat]!==players[i-1][stat])rank=i+1
     return {...p,rank}
+  })
+}
+
+// Déroulé reproductible des seuls matchs du calendrier fictif.
+export function matchClock(m,at=Date.now()){
+  const elapsed=Math.max(0,Math.floor((at-m.kickoff)/1000))
+  const half=elapsed>=2700&&elapsed<3600
+  const seconds=Math.min(5400,elapsed<2700?elapsed:half?2700:elapsed-900)
+  const minute=Math.floor(seconds/60)
+  const label=finished(m,at)?'Terminé':half?'Mi-temps':String(minute).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
+  return {minute,label,seconds}
+}
+export function matchAt(m,at=Date.now()){
+  const sides=matchStats(m)
+  if(finished(m,at))return sides
+  const {minute}=matchClock(m,at)
+  const progress=minute/90
+  const possession=Math.round(50+(sides[0].possession-50)*progress+Math.sin(minute/4)*4*(1-progress))
+  return sides.map((side,index)=>{
+    const events=side.events.filter(e=>e.minute<=minute)
+    const players=side.players.map(p=>{
+      const goals=events.filter(e=>e.scorer===p.name).length
+      const assists=events.filter(e=>e.assist===p.name).length
+      const onTarget=Math.max(goals,Math.floor(p.onTarget*progress))
+      const shots=Math.max(onTarget,Math.floor(p.shots*progress))
+      return {...p,minutes:minute,goals,assists,shots,onTarget,passes:Math.floor(p.passes*progress),
+        yellow:minute>=1+(p.id*31)%89?p.yellow:0}
+    })
+    const sum=k=>players.reduce((n,p)=>n+p[k],0)
+    return {...side,players,events,goals:events.length,possession:index?100-possession:possession,
+      shots:sum('shots'),onTarget:sum('onTarget'),passes:sum('passes'),yellow:sum('yellow')}
   })
 }
